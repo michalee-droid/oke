@@ -3,792 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Game Menu UI - Mobile Premium</title>
+<title>Game Menu UI - Wallpaper Premium</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   :root {
-    --header-bg: linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 40%, #6b3a7d 70%, #8b4a6b 100%);
-    --header-accent: #d4a574;
+    --wallpaper: url('https://picsum.photos/seed/autumnwood/900/1600');
+    --wall-overlay: rgba(10, 6, 18, 0.30);
+
     --header-text: #f5f0e8;
-    --header-subtext: #c9b896;
-    --card-bg: rgba(255, 255, 255, 0.08);
-    --card-border: rgba(212, 165, 116, 0.3);
-    --page-bg: #faf6f1;
-    --menu-bar: linear-gradient(90deg, #3d2817 0%, #5a3d2b 50%, #3d2817 100%);
-    --menu-text: #f5f0e8;
-    --category-title: #6b3a5c;
-    --category-box-bg: linear-gradient(135deg, rgba(212, 165, 116, 0.12), rgba(201, 123, 107, 0.08));
-    --category-box-border: rgba(212, 165, 116, 0.4);
-    --icon-bg: #f5e6d3;
-    --icon-border: #c9a87c;
-    --text-primary: #2d1b0e;
-    --text-secondary: #6b5344;
-    --accent-gold: #d4a574;
-    --accent-rose: #c97b6b;
-    --shadow-soft: 0 2px 8px rgba(45, 27, 14, 0.08);
-    --avatar-ring: linear-gradient(135deg, #d4a574, #c97b6b, #d4a574);
-    --dot-active: #c97b6b;
-    --dot-inactive: #d4c4b0;
-    --back-btn-bg: linear-gradient(135deg, #c97b6b, #a85d4d);
-    --theme-btn-bg: linear-gradient(135deg, #d4a574, #b8895a);
+    --header-subtext: #d8cbb8;
+    --card-bg: rgba(255, 255, 255, 0.07);
+    --card-border: rgba(255, 255, 255, 0.16);
+    --accent-gold: #e8c39a;
+    --saldo-color: #34d399;
+    --dot-active: #ffffff;
+    --dot-inactive: rgba(255, 255, 255, 0.45);
+    --text-on-wall: #ffffff;
+    --text-on-wall-dim: rgba(255, 255, 255, 0.78);
+    --icon-bg: rgba(18, 10, 28, 0.55);
+    --icon-border: rgba(255, 255, 255, 0.28);
+    --icon-shadow: 0 8px 22px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4);
+    --panel-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --back-btn-bg: linear-gradient(135deg, #e0917f, #b85d4d);
+    --theme-btn-bg: linear-gradient(135deg, #e8c39a, #c99a6b);
     --theme-btn-text: #2d1b0e;
     --flag-bg: linear-gradient(135deg, #c0392b, #e74c3c);
-    --flag-border: rgba(231, 76, 60, 0.5);
   }
 
   html, body {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
-    position: fixed;
+    height: 100%; width: 100%;
+    overflow: hidden; position: fixed;
     font-family: 'Inter', sans-serif;
-    background: linear-gradient(135deg, #1a0f2e 0%, #2d1b4e 50%, #1a0f2e 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background: #0a0612;
+    display: flex; justify-content: center; align-items: center;
     touch-action: none;
   }
 
   .phone-frame {
-    width: 100vw;
-    height: 100vh;
-    max-width: 480px;
-    background: var(--page-bg);
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+    width: 100vw; height: 100vh; max-width: 480px;
+    overflow: hidden; position: relative;
+    display: flex; flex-direction: column;
+    box-shadow: 0 0 60px rgba(0,0,0,0.6);
+    background: #1a0f2e;
   }
-
   @media (min-width: 481px) {
-    .phone-frame {
-      height: 95vh;
-      max-height: 900px;
-      border-radius: 32px;
-      box-shadow: 
-        0 0 0 1px rgba(212, 165, 116, 0.2),
-        0 20px 60px rgba(0, 0, 0, 0.4),
-        0 0 100px rgba(212, 165, 116, 0.15);
-    }
+    .phone-frame { height: 95vh; max-height: 900px; border-radius: 32px; }
   }
 
-  /* ===== HEADER - 2 KOTAK SESUAI REFERENSI ===== */
+  /* ===== WALLPAPER (hanya di belakang konten, header menutupi) ===== */
+  .wallpaper-layer {
+    position: absolute; inset: 0; z-index: 0;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    transition: opacity 0.6s ease; background-color: #1a0f2e;
+  }
+  #wallA { opacity: 1; } #wallB { opacity: 0; }
+  .wallpaper-overlay { position: absolute; inset: 0; z-index: 1; background: var(--wall-overlay); pointer-events: none; }
+
+  /* ===== HEADER: OPAQUE (tidak terdampak wallpaper) ===== */
   .header-section {
-    background: var(--header-bg);
+    position: relative; z-index: 5;
+    background: linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 45%, #6b3a7d 75%, #8b4a6b 100%);
     padding: 10px 12px;
-    position: relative;
-    overflow: hidden;
     flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    border-bottom: 1px solid rgba(232,195,154,0.35);
   }
+  .header-content { display: flex; flex-direction: column; gap: 8px; }
 
-  .header-section::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    right: -15%;
-    width: 140px;
-    height: 140px;
-    background: radial-gradient(circle, rgba(212, 165, 116, 0.12) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
-  .header-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  /* ===== KOTAK 1: Foto + Info + Dikenal ===== */
+  /* ===== KOTAK 1 ===== */
   .box-1 {
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: 0;
+    display: grid; grid-template-columns: 64px 1fr;
     background: var(--card-bg);
-    backdrop-filter: blur(10px);
     border: 1.5px solid var(--card-border);
-    border-radius: 10px;
-    overflow: hidden;
-    position: relative;
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
   }
-
-  /* Foto di kiri kotak 1 */
   .box1-foto {
     grid-row: 1 / 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    border-right: 1px solid var(--card-border);
-    background: rgba(0, 0, 0, 0.1);
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px; border-right: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.18);
   }
-
   .foto-container {
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1.5px solid rgba(255, 255, 255, 0.2);
-    position: relative;
+    width: 48px; height: 48px; border-radius: 10px; overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    position: relative; cursor: pointer; transition: transform 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
   }
-
-  .foto-container img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
+  .foto-container:hover { transform: scale(1.06); }
+  .foto-container::after { content: '🔍'; position: absolute; bottom: 2px; right: 2px; font-size: 10px; opacity: 0.8; }
+  .foto-container img { width: 100%; height: 100%; object-fit: cover; }
   .foto-container .foto-alt {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 8px;
-    color: var(--header-text);
-    text-align: center;
-    font-weight: 600;
-    line-height: 1.1;
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 8px; color: var(--header-text); text-align: center; font-weight: 600; line-height: 1.1;
   }
-
-  /* Grid info: nama | usia | waktu */
-  .box1-info-grid {
-    display: grid;
-    grid-template-columns: 1.8fr 0.7fr 1.1fr;
-    border-bottom: 1px solid var(--card-border);
-  }
-
+  .box1-info-grid { display: grid; grid-template-columns: 1.8fr 0.7fr 1.1fr; border-bottom: 1px solid var(--card-border); }
   .info-cell-header {
-    font-size: 7px;
-    font-weight: 700;
-    color: var(--header-subtext);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    padding: 5px 8px 2px;
-    border-bottom: 1px solid rgba(212, 165, 116, 0.15);
-    background: rgba(0, 0, 0, 0.08);
+    font-size: 7px; font-weight: 700; color: var(--header-subtext);
+    text-transform: uppercase; letter-spacing: 0.6px; padding: 5px 8px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.12);
   }
-
   .info-cell-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--header-text);
-    padding: 4px 8px 6px;
-    line-height: 1.2;
-    display: flex;
-    align-items: center;
+    font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 700;
+    color: var(--header-text); padding: 4px 8px 6px; line-height: 1.2; display: flex; align-items: center;
   }
+  .info-cell-value.nama-val { font-size: 13px; font-weight: 900; }
+  .info-cell-value.small-val { font-size: 11px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  .info-cell-header:not(:last-child), .info-cell-value:not(:last-child) { border-right: 1px solid var(--card-border); }
+  .box1-dikenal { padding: 6px 10px 8px; }
+  .dikenal-label { font-size: 7px; font-weight: 700; color: var(--header-subtext); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px; }
+  .dikenal-value { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 600; color: var(--header-text); font-style: italic; }
 
-  .info-cell-value.nama-val {
-    font-size: 13px;
-    font-weight: 900;
-  }
-
-  .info-cell-value.small-val {
-    font-size: 11px;
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-  }
-
-  /* Separator vertikal antar cell */
-  .info-cell-header:not(:last-child),
-  .info-cell-value:not(:last-child) {
-    border-right: 1px solid var(--card-border);
-  }
-
-  /* Dikenal / Gelar - full width di bawah grid */
-  .box1-dikenal {
-    padding: 6px 10px 8px;
-  }
-
-  .dikenal-label {
-    font-size: 7px;
-    font-weight: 700;
-    color: var(--header-subtext);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 2px;
-  }
-
-  .dikenal-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--header-text);
-    font-style: italic;
-  }
-
-  /* ===== KOTAK 2: Bendera | Kota | Saldo ===== */
+  /* ===== KOTAK 2 ===== */
   .box-2 {
-    display: grid;
-    grid-template-columns: 44px 1fr 1.5fr;
+    display: grid; grid-template-columns: 44px 1fr 1.5fr;
     background: var(--card-bg);
-    backdrop-filter: blur(10px);
     border: 1.5px solid var(--card-border);
-    border-radius: 10px;
-    overflow: hidden;
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
   }
-
-  .box2-cell {
-    display: flex;
-    align-items: center;
-    padding: 8px 10px;
-    position: relative;
-  }
-
-  .box2-cell:not(:last-child) {
-    border-right: 1px solid var(--card-border);
-  }
-
-  /* Bendera */
-  .box2-flag {
-    justify-content: center;
-    padding: 6px 8px;
-    background: rgba(0, 0, 0, 0.08);
-  }
-
+  .box2-cell { display: flex; align-items: center; padding: 8px 10px; }
+  .box2-cell:not(:last-child) { border-right: 1px solid var(--card-border); }
+  .box2-flag { justify-content: center; padding: 6px 8px; background: rgba(0,0,0,0.15); }
   .flag-box {
-    width: 32px;
-    height: 22px;
-    border-radius: 4px;
-    overflow: hidden;
-    background: var(--flag-bg);
-    border: 1px solid var(--flag-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    width: 32px; height: 22px; border-radius: 5px; overflow: hidden;
+    background: var(--flag-bg); border: 1px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
   }
-
-  .flag-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .flag-box .flag-alt {
-    font-size: 10px;
-  }
-
-  /* Kota */
-  .box2-kota {
-    gap: 8px;
-  }
-
+  .flag-box img { width: 100%; height: 100%; object-fit: cover; }
+  .flag-box .flag-alt { font-size: 10px; }
+  .box2-kota { gap: 8px; }
   .kota-icon {
-    width: 26px;
-    height: 26px;
-    background: rgba(212, 165, 116, 0.2);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    flex-shrink: 0;
+    width: 26px; height: 26px; background: rgba(232,195,154,0.22);
+    border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
   }
+  .kota-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .kota-label { font-size: 6px; font-weight: 700; color: var(--header-subtext); text-transform: uppercase; letter-spacing: 0.8px; }
+  .kota-value { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 600; color: var(--header-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .box2-saldo { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+  .saldo-label { font-size: 6px; font-weight: 700; color: var(--header-subtext); text-transform: uppercase; letter-spacing: 0.8px; }
+  .saldo-value { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: var(--saldo-color); text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
 
-  .kota-info {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-
-  .kota-label {
-    font-size: 6px;
-    font-weight: 700;
-    color: var(--header-subtext);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-  }
-
-  .kota-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--header-text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Saldo */
-  .box2-saldo {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
-  }
-
-  .saldo-label {
-    font-size: 6px;
-    font-weight: 700;
-    color: var(--header-subtext);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-  }
-
-  .saldo-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--header-text);
-  }
-
-  /* ===== NAV BAR ===== */
+  /* ===== NAV BAR: OPAQUE ===== */
   .nav-bar {
-    display: flex;
-    align-items: center;
-    background: var(--menu-bar);
-    height: 40px;
-    padding: 0 4px;
-    position: relative;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    flex-shrink: 0;
+    display: flex; align-items: center; position: relative; z-index: 5;
+    background: linear-gradient(90deg, #3d2817 0%, #5a3d2b 50%, #3d2817 100%);
+    height: 40px; padding: 0 4px; flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
   }
-
-  .nav-bar::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.3), transparent);
-  }
-
   .back-btn {
-    width: 32px;
-    height: 32px;
-    background: var(--back-btn-bg);
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 13px;
-    font-weight: bold;
-    border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(201, 123, 107, 0.3);
-    flex-shrink: 0;
+    width: 32px; height: 32px; background: var(--back-btn-bg); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: bold;
+    border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.4); flex-shrink: 0; text-decoration: none;
   }
-
   .back-btn:active { transform: scale(0.92); }
-
   .menu-title {
-    flex: 1;
-    text-align: center;
-    font-family: 'Playfair Display', serif;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--menu-text);
-    letter-spacing: 5px;
-    text-transform: uppercase;
+    flex: 1; text-align: center; font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700;
+    color: #fff; letter-spacing: 5px; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0,0,0,0.5);
   }
-
   .theme-btn {
-    height: 32px;
-    padding: 0 14px;
-    background: var(--theme-btn-bg);
-    border: none;
-    cursor: pointer;
-    font-family: 'Inter', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--theme-btn-text);
-    border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(212, 165, 116, 0.3);
-    flex-shrink: 0;
+    height: 32px; padding: 0 14px; background: var(--theme-btn-bg); border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; color: var(--theme-btn-text);
+    border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.4); flex-shrink: 0;
   }
-
   .theme-btn:active { transform: scale(0.92); }
 
-  /* ===== SLIDER ===== */
-  .slider-container {
-    position: relative;
-    flex: 1;
-    overflow: hidden;
-    min-height: 0;
-  }
-
-  .slider-track {
-    display: flex;
-    height: 100%;
-    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    will-change: transform;
-  }
-
-  .page {
-    min-width: 100%;
-    height: 100%;
-    padding: 12px 12px 6px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    background: var(--page-bg);
-    transition: background 0.4s ease;
-    -webkit-overflow-scrolling: touch;
-  }
-
+  /* ===== SLIDER (area konten: wallpaper terlihat di belakang) ===== */
+  .slider-container { position: relative; z-index: 5; flex: 1; overflow: hidden; min-height: 0; }
+  .slider-track { display: flex; height: 100%; transition: transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94); will-change: transform; }
+  .page { min-width: 100%; height: 100%; padding: 12px 12px 6px; overflow-y: auto; overflow-x: hidden; background: transparent; -webkit-overflow-scrolling: touch; }
   .page::-webkit-scrollbar { width: 3px; }
-  .page::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 3px; }
+  .page::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 3px; }
 
-  /* ===== CATEGORY - BOX TITLE (tanpa subtitle) ===== */
-  .category-section {
-    margin-bottom: 14px;
-  }
-
+  /* ===== CATEGORY BOX (glass: wallpaper tembus) ===== */
+  .category-section { margin-bottom: 14px; }
   .category-title-box {
-    background: var(--category-box-bg);
-    border: 1.5px solid var(--category-box-border);
+    background: linear-gradient(135deg, rgba(20,12,30,0.55), rgba(20,12,30,0.35));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--card-border);
     border-left: 4px solid var(--accent-gold);
-    border-radius: 10px;
-    padding: 9px 14px;
-    margin-bottom: 10px;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.25s ease;
+    border-radius: 12px; padding: 9px 14px; margin-bottom: 10px;
+    position: relative; overflow: hidden; text-align: center;
+    box-shadow: var(--panel-shadow);
   }
+  .category-title-box::before { content: ''; position: absolute; top: 0; right: 0; width: 70px; height: 100%; background: linear-gradient(90deg, transparent, rgba(232,195,154,0.12)); pointer-events: none; }
+  .category-title-main { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: var(--text-on-wall); letter-spacing: 0.5px; position: relative; z-index: 1; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
 
-  .category-title-box::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 60px;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.08));
-    pointer-events: none;
-  }
-
-  .category-title-box:active {
-    transform: translateX(2px);
-  }
-
-  .category-title-main {
-    font-family: 'Playfair Display', serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--category-title);
-    letter-spacing: 0.5px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .icon-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    justify-items: center;
-  }
-
+  .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center; }
   .icon-grid.three-col { grid-template-columns: repeat(3, 1fr); }
   .icon-grid.two-col { grid-template-columns: repeat(2, 1fr); max-width: 180px; margin: 0 auto; }
-
-  .app-icon {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-  }
-
+  .app-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; text-decoration: none; }
   .app-icon:active { transform: scale(0.92); }
 
+  /* ===== ICON (shadow kuat, wallpaper tembus di belakangnya) ===== */
   .icon-square {
-    width: 52px;
-    height: 52px;
-    background: var(--icon-bg);
-    border: 2px solid var(--icon-border);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 8px;
-    color: var(--text-secondary);
-    font-weight: 600;
-    transition: all 0.25s ease;
-    overflow: hidden;
-    position: relative;
-    box-shadow: var(--shadow-soft);
+    width: 54px; height: 54px; background: var(--icon-bg);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 2px solid var(--icon-border); border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; color: var(--text-on-wall); font-weight: 600;
+    transition: all 0.25s ease; overflow: hidden; position: relative;
+    box-shadow: var(--icon-shadow);
   }
-
-  .icon-square img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .icon-square .icon-alt {
-    position: absolute;
-    font-size: 7px;
-    text-align: center;
-    padding: 3px;
-    line-height: 1.15;
-    opacity: 0.75;
-    font-weight: 600;
-  }
-
+  .icon-square::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent 50%); pointer-events: none; }
+  .icon-square img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
+  .icon-square .icon-alt { position: absolute; font-size: 7px; text-align: center; padding: 4px; line-height: 1.15; font-weight: 700; color: var(--text-on-wall); text-shadow: 0 1px 3px rgba(0,0,0,0.8); z-index: 2; }
+  .icon-square:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,0.6), 0 0 0 1px rgba(232,195,154,0.4); border-color: var(--accent-gold); }
   .icon-square:active { transform: scale(0.95); }
+  .icon-label { font-size: 8px; font-weight: 600; color: var(--text-on-wall); text-align: center; line-height: 1.15; max-width: 66px; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.6); }
 
-  .icon-label {
-    font-size: 8px;
-    font-weight: 600;
-    color: var(--text-primary);
-    text-align: center;
-    line-height: 1.15;
-    max-width: 64px;
-  }
+  .dot-indicators { display: flex; justify-content: center; gap: 6px; padding: 6px 0 8px; background: transparent; flex-shrink: 0; position: relative; z-index: 5; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot-inactive); cursor: pointer; transition: all 0.3s ease; border: none; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+  .dot.active { background: var(--dot-active); width: 20px; border-radius: 3px; }
+  .swipe-hint { text-align: center; font-size: 8px; color: var(--text-on-wall-dim); padding: 0 0 10px; font-style: italic; background: transparent; flex-shrink: 0; position: relative; z-index: 5; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 
-  /* ===== DOT INDICATORS ===== */
-  .dot-indicators {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px 0 8px;
-    background: var(--page-bg);
-    flex-shrink: 0;
-  }
+  /* ===== PHOTO ZOOM ===== */
+  .photo-zoom-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(12px); z-index: 2000; flex-direction: column; align-items: center; justify-content: center; }
+  .photo-zoom-modal.show { display: flex; }
+  .photo-zoom-container { position: relative; width: 85vw; max-width: 400px; height: 85vw; max-height: 400px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+  .photo-zoom-img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.3s ease; transform-origin: center; }
+  .photo-zoom-placeholder { font-size: 48px; color: rgba(255,255,255,0.3); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .photo-zoom-placeholder span { font-size: 14px; color: rgba(255,255,255,0.5); }
+  .zoom-controls { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 10px 20px; background: rgba(255,255,255,0.1); border-radius: 30px; border: 1px solid rgba(255,255,255,0.15); }
+  .zoom-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.15); color: #fff; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; }
+  .zoom-btn:hover { background: rgba(255,255,255,0.25); }
+  .zoom-btn:active { transform: scale(0.9); }
+  .zoom-btn.reset { font-size: 12px; width: auto; padding: 0 14px; border-radius: 20px; font-weight: 600; }
+  .zoom-level { color: #fff; font-size: 13px; font-weight: 600; min-width: 50px; text-align: center; }
+  .photo-zoom-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.15); color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
 
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--dot-inactive);
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: none;
-    padding: 0;
-  }
-
-  .dot.active {
-    background: var(--dot-active);
-    width: 20px;
-    border-radius: 3px;
-  }
-
-  .swipe-hint {
-    text-align: center;
-    font-size: 8px;
-    color: var(--text-secondary);
-    padding: 0 0 10px;
-    font-style: italic;
-    opacity: 0.6;
-    background: var(--page-bg);
-    flex-shrink: 0;
-  }
-
-  /* ===== THEME MODAL ===== */
-  .theme-modal {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(26, 15, 46, 0.75);
-    backdrop-filter: blur(8px);
-    z-index: 1000;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
-
+  /* ===== THEME MODAL = WALLPAPER PICKER ===== */
+  .theme-modal { display: none; position: fixed; inset: 0; background: rgba(10,6,18,0.7); backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
   .theme-modal.show { display: flex; }
-
-  .theme-modal-content {
-    background: linear-gradient(135deg, #faf6f1, #f0e9df);
-    border-radius: 20px;
-    padding: 24px;
-    width: 100%;
-    max-width: 360px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    border: 1px solid rgba(212, 165, 116, 0.3);
-    max-height: 80vh;
-    overflow-y: auto;
-  }
-
-  .theme-modal-content h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--text-primary);
-    text-align: center;
-    margin-bottom: 16px;
-  }
-
-  .theme-options {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .theme-option {
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 2px solid #e5ddd0;
-    background: #fff;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    transition: all 0.25s ease;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .theme-option:active {
-    transform: scale(0.97);
-    border-color: var(--accent-gold);
-  }
-
-  .theme-option .color-preview {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    border: 2px solid rgba(0,0,0,0.1);
-    flex-shrink: 0;
-  }
-
-  .theme-option .theme-desc {
-    font-size: 9px;
-    font-weight: 400;
-    color: var(--text-secondary);
-    display: block;
-    margin-top: 1px;
-  }
-
-  .theme-close {
-    margin-top: 16px;
-    width: 100%;
-    padding: 11px;
-    background: linear-gradient(135deg, #c97b6b, #a85d4d);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
+  .theme-modal-content { background: linear-gradient(135deg, #1e1430, #2a1a3e); border-radius: 22px; padding: 24px; width: 100%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); border: 1px solid rgba(232,195,154,0.3); max-height: 82vh; overflow-y: auto; }
+  .theme-modal-content h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #f5f0e8; text-align: center; margin-bottom: 6px; }
+  .theme-modal-sub { font-size: 10px; color: #b8a890; text-align: center; margin-bottom: 16px; }
+  .wp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .wp-thumb { position: relative; aspect-ratio: 9/16; border-radius: 12px; overflow: hidden; cursor: pointer; border: 2px solid rgba(255,255,255,0.15); background-size: cover; background-position: center; transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .wp-thumb:hover { transform: translateY(-2px); border-color: var(--accent-gold); }
+  .wp-thumb.selected { border-color: var(--accent-gold); box-shadow: 0 0 0 2px var(--accent-gold), 0 6px 16px rgba(0,0,0,0.5); }
+  .wp-thumb .wp-name { position: absolute; bottom: 0; left: 0; right: 0; padding: 4px 6px; font-size: 8px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.8)); text-align: center; }
+  .wp-thumb .wp-check { position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-gold); color: #2d1b0e; font-size: 11px; font-weight: 900; display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+  .wp-thumb.selected .wp-check { display: flex; }
+  .custom-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .custom-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #f5f0e8; font-size: 11px; font-family: 'Inter', sans-serif; outline: none; }
+  .custom-row input::placeholder { color: #8a7a68; }
+  .custom-row input:focus { border-color: var(--accent-gold); }
+  .custom-row button { padding: 0 16px; border: none; border-radius: 10px; background: var(--theme-btn-bg); color: var(--theme-btn-text); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .custom-row button:active { transform: scale(0.95); }
+  .theme-close { width: 100%; padding: 11px; background: linear-gradient(135deg, #e0917f, #b85d4d); color: #fff; border: none; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .theme-close:active { transform: scale(0.97); }
 
-  /* ===== APP PAGE OVERLAY ===== */
-  .app-page-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: var(--page-bg);
-    z-index: 999;
-    flex-direction: column;
-  }
-
-  .app-page-overlay.show { display: flex; }
-
-  .app-page-header {
-    background: var(--header-bg);
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    flex-shrink: 0;
-  }
-
-  .app-page-back {
-    background: var(--back-btn-bg);
-    border: none;
-    color: #fff;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .app-page-back:active { transform: scale(0.92); }
-
-  .app-page-title {
-    font-family: 'Playfair Display', serif;
-    color: var(--header-text);
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  .app-page-content {
-    flex: 1;
-    padding: 24px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    overflow-y: auto;
-  }
-
-  .app-page-content .big-icon {
-    width: 100px;
-    height: 100px;
-    background: var(--icon-bg);
-    border: 3px solid var(--icon-border);
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    box-shadow: var(--shadow-soft);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .app-page-content .big-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .app-page-content .big-icon .icon-alt {
-    position: absolute;
-    font-size: 10px;
-    text-align: center;
-    padding: 6px;
-    opacity: 0.75;
-  }
-
-  .app-page-content p {
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    color: var(--text-primary);
-    text-align: center;
-    max-width: 280px;
-    line-height: 1.5;
-  }
-
-  /* ===== ANIMATIONS ===== */
-  @keyframes shimmer {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .category-section {
-    animation: fadeInUp 0.4s ease forwards;
-  }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .category-section { animation: fadeInUp 0.4s ease forwards; }
   .category-section:nth-child(1) { animation-delay: 0.03s; }
   .category-section:nth-child(2) { animation-delay: 0.1s; }
   .category-section:nth-child(3) { animation-delay: 0.17s; }
@@ -797,41 +269,37 @@
 <body>
 
 <div class="phone-frame" id="phoneFrame">
+  <div class="wallpaper-layer" id="wallA"></div>
+  <div class="wallpaper-layer" id="wallB"></div>
+  <div class="wallpaper-overlay"></div>
 
-  <!-- ===== HEADER - 2 KOTAK ===== -->
+  <!-- HEADER (OPAQUE - tidak terdampak wallpaper) -->
   <div class="header-section">
     <div class="header-content">
-
-      <!-- KOTAK 1: Foto + Nama/Usia/Waktu + Dikenal -->
       <div class="box-1">
         <div class="box1-foto">
-          <div class="foto-container">
+          <div class="foto-container" id="fotoTrigger" title="Klik untuk zoom">
             <img src="" alt="Foto Karakter" onerror="this.style.display='none';">
             <span class="foto-alt">Foto</span>
           </div>
         </div>
-
         <div class="box1-info-grid">
           <div class="info-cell-header">Nama Lengkap</div>
           <div class="info-cell-header">Usia</div>
           <div class="info-cell-header">Waktu Saat Ini</div>
-
           <div class="info-cell-value nama-val" id="namaValue">Mahmud Alaba Kiriz</div>
           <div class="info-cell-value" id="usiaValue">26</div>
           <div class="info-cell-value small-val" id="tglValue">26/12/2027</div>
         </div>
-
         <div class="box1-dikenal">
           <div class="dikenal-label">Dikenal</div>
           <div class="dikenal-value" id="pekerjaanValue">Pemberantas Korupsi</div>
         </div>
       </div>
-
-      <!-- KOTAK 2: Bendera | Kota | Saldo -->
       <div class="box-2">
         <div class="box2-cell box2-flag">
           <div class="flag-box" id="flagBox">
-            <img src="https://www.google.com/imgres?q=swiss&imgurl=https%3A%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2F0%2F08%2FFlag_of_Switzerland_%2528Pantone%2529.svg%2F250px-Flag_of_Switzerland_%2528Pantone%2529.svg.png%3Futm_source%3Did.wikipedia.org%26utm_campaign%3Dparser%26utm_content%3Dthumbnail&imgrefurl=https%3A%2F%2Fid.wikipedia.org%2Fwiki%2FSwiss&docid=fIs7Od6WzdhV_M&tbnid=3xRtFiSrCw-cpM&vet=12ahUKEwjK5Jyi3NKYAxUFwzgGHTHzKXkQnPAOegQIJhAA..i&w=250&h=250&hcb=2&ved=2ahUKEwjK5Jyi3NKYAxUFwzgGHTHzKXkQnPAOegQIJhAA" alt="Bendera Negara" onerror="this.style.display='none';">
+            <img src="" alt="Bendera Negara" onerror="this.style.display='none';">
             <span class="flag-alt">🏳️</span>
           </div>
         </div>
@@ -847,472 +315,260 @@
           <span class="saldo-value" id="saldoValue">50.000.000 pix</span>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- ===== NAV BAR ===== -->
+  <!-- NAV BAR (OPAQUE) -->
   <div class="nav-bar">
-    <button class="back-btn" id="backBtn">◀</button>
+    <a href="index.html" class="back-btn" title="Kembali ke halaman utama">◀</a>
     <div class="menu-title">Menu</div>
     <button class="theme-btn" id="themeBtn">Theme</button>
   </div>
 
-  <!-- ===== SLIDER ===== -->
+  <!-- SLIDER (wallpaper terlihat di sini) -->
   <div class="slider-container" id="sliderContainer">
     <div class="slider-track" id="sliderTrack">
-
-      <!-- PAGE 1 -->
       <div class="page" id="page1">
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Daily Life</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Daily Life</div></div>
           <div class="icon-grid">
-            <div class="app-icon" onclick="openApp('PixFood')">
-              <div class="icon-square"><img src="" alt="PixFood" onerror="this.style.display='none';"><span class="icon-alt">PixFood</span></div>
-              <div class="icon-label">PixFood</div>
-            </div>
-            <div class="app-icon" onclick="openApp('PixMart')">
-              <div class="icon-square"><img src="" alt="PixMart" onerror="this.style.display='none';"><span class="icon-alt">PixMart</span></div>
-              <div class="icon-label">PixMart</div>
-            </div>
-            <div class="app-icon" onclick="openApp('HomeHub')">
-              <div class="icon-square"><img src="" alt="HomeHub" onerror="this.style.display='none';"><span class="icon-alt">HomeHub</span></div>
-              <div class="icon-label">HomeHub</div>
-            </div>
-            <div class="app-icon" onclick="openApp('GoPix')">
-              <div class="icon-square"><img src="" alt="GoPix" onerror="this.style.display='none';"><span class="icon-alt">GoPix</span></div>
-              <div class="icon-label">GoPix</div>
-            </div>
+            <a class="app-icon" href="PixFood.html"><div class="icon-square"><img src="" alt="PixFood" onerror="this.style.display='none';"><span class="icon-alt">PixFood</span></div><div class="icon-label">PixFood</div></a>
+            <a class="app-icon" href="PixMart.html"><div class="icon-square"><img src="" alt="PixMart" onerror="this.style.display='none';"><span class="icon-alt">PixMart</span></div><div class="icon-label">PixMart</div></a>
+            <a class="app-icon" href="HomeHub.html"><div class="icon-square"><img src="" alt="HomeHub" onerror="this.style.display='none';"><span class="icon-alt">HomeHub</span></div><div class="icon-label">HomeHub</div></a>
+            <a class="app-icon" href="GoPix.html"><div class="icon-square"><img src="" alt="GoPix" onerror="this.style.display='none';"><span class="icon-alt">GoPix</span></div><div class="icon-label">GoPix</div></a>
           </div>
         </div>
-
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Growth</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Growth</div></div>
           <div class="icon-grid three-col">
-            <div class="app-icon" onclick="openApp('EduPortal')">
-              <div class="icon-square"><img src="" alt="EduPortal" onerror="this.style.display='none';"><span class="icon-alt">EduPortal</span></div>
-              <div class="icon-label">EduPortal</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Club Portal')">
-              <div class="icon-square"><img src="" alt="Club Portal" onerror="this.style.display='none';"><span class="icon-alt">Club Portal</span></div>
-              <div class="icon-label">Club Portal</div>
-            </div>
-            <div class="app-icon" onclick="openApp('ArenaID')">
-              <div class="icon-square"><img src="" alt="ArenaID" onerror="this.style.display='none';"><span class="icon-alt">ArenaID</span></div>
-              <div class="icon-label">ArenaID</div>
-            </div>
+            <a class="app-icon" href="EduPortal.html"><div class="icon-square"><img src="" alt="EduPortal" onerror="this.style.display='none';"><span class="icon-alt">EduPortal</span></div><div class="icon-label">EduPortal</div></a>
+            <a class="app-icon" href="ClubPortal.html"><div class="icon-square"><img src="" alt="Club Portal" onerror="this.style.display='none';"><span class="icon-alt">Club Portal</span></div><div class="icon-label">Club Portal</div></a>
+            <a class="app-icon" href="ArenaID.html"><div class="icon-square"><img src="" alt="ArenaID" onerror="this.style.display='none';"><span class="icon-alt">ArenaID</span></div><div class="icon-label">ArenaID</div></a>
           </div>
         </div>
-
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Body & Performance</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Body & Performance</div></div>
           <div class="icon-grid two-col">
-            <div class="app-icon" onclick="openApp('MedPix')">
-              <div class="icon-square"><img src="" alt="MedPix" onerror="this.style.display='none';"><span class="icon-alt">MedPix</span></div>
-              <div class="icon-label">MedPix</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Pro Sport')">
-              <div class="icon-square"><img src="" alt="Pro Sport" onerror="this.style.display='none';"><span class="icon-alt">Pro Sport</span></div>
-              <div class="icon-label">Pro Sport</div>
-            </div>
+            <a class="app-icon" href="MedPix.html"><div class="icon-square"><img src="" alt="MedPix" onerror="this.style.display='none';"><span class="icon-alt">MedPix</span></div><div class="icon-label">MedPix</div></a>
+            <a class="app-icon" href="ProSport.html"><div class="icon-square"><img src="" alt="Pro Sport" onerror="this.style.display='none';"><span class="icon-alt">Pro Sport</span></div><div class="icon-label">Pro Sport</div></a>
           </div>
         </div>
       </div>
 
-      <!-- PAGE 2 -->
       <div class="page" id="page2">
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Creative & Media</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Creative & Media</div></div>
           <div class="icon-grid">
-            <div class="app-icon" onclick="openApp('CineStudio')">
-              <div class="icon-square"><img src="" alt="CineStudio" onerror="this.style.display='none';"><span class="icon-alt">CineStudio</span></div>
-              <div class="icon-label">CineStudio</div>
-            </div>
-            <div class="app-icon" onclick="openApp('SoundPix')">
-              <div class="icon-square"><img src="" alt="SoundPix" onerror="this.style.display='none';"><span class="icon-alt">SoundPix</span></div>
-              <div class="icon-label">SoundPix</div>
-            </div>
-            <div class="app-icon" onclick="openApp('PixGram')">
-              <div class="icon-square"><img src="" alt="PixGram" onerror="this.style.display='none';"><span class="icon-alt">PixGram</span></div>
-              <div class="icon-label">PixGram</div>
-            </div>
-            <div class="app-icon" onclick="openApp('GameID')">
-              <div class="icon-square"><img src="" alt="GameID" onerror="this.style.display='none';"><span class="icon-alt">GameID</span></div>
-              <div class="icon-label">GameID</div>
-            </div>
+            <a class="app-icon" href="CineStudio.html"><div class="icon-square"><img src="" alt="CineStudio" onerror="this.style.display='none';"><span class="icon-alt">CineStudio</span></div><div class="icon-label">CineStudio</div></a>
+            <a class="app-icon" href="SoundPix.html"><div class="icon-square"><img src="" alt="SoundPix" onerror="this.style.display='none';"><span class="icon-alt">SoundPix</span></div><div class="icon-label">SoundPix</div></a>
+            <a class="app-icon" href="PixGram.html"><div class="icon-square"><img src="" alt="PixGram" onerror="this.style.display='none';"><span class="icon-alt">PixGram</span></div><div class="icon-label">PixGram</div></a>
+            <a class="app-icon" href="GameID.html"><div class="icon-square"><img src="" alt="GameID" onerror="this.style.display='none';"><span class="icon-alt">GameID</span></div><div class="icon-label">GameID</div></a>
           </div>
           <div class="icon-grid" style="margin-top:8px;">
-            <div class="app-icon" onclick="openApp('Author Studio')">
-              <div class="icon-square"><img src="" alt="Author Studio" onerror="this.style.display='none';"><span class="icon-alt">Author Studio</span></div>
-              <div class="icon-label">Author Studio</div>
-            </div>
+            <a class="app-icon" href="AuthorStudio.html"><div class="icon-square"><img src="" alt="Author Studio" onerror="this.style.display='none';"><span class="icon-alt">Author Studio</span></div><div class="icon-label">Author Studio</div></a>
           </div>
         </div>
-
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Work & Business</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Work & Business</div></div>
           <div class="icon-grid">
-            <div class="app-icon" onclick="openApp('JobPix')">
-              <div class="icon-square"><img src="" alt="JobPix" onerror="this.style.display='none';"><span class="icon-alt">JobPix</span></div>
-              <div class="icon-label">JobPix</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Business SaaS')">
-              <div class="icon-square"><img src="" alt="Business SaaS" onerror="this.style.display='none';"><span class="icon-alt">Business SaaS</span></div>
-              <div class="icon-label">Business SaaS</div>
-            </div>
-            <div class="app-icon" onclick="openApp('BankPix')">
-              <div class="icon-square"><img src="" alt="BankPix" onerror="this.style.display='none';"><span class="icon-alt">BankPix</span></div>
-              <div class="icon-label">BankPix</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Property Manager')">
-              <div class="icon-square"><img src="" alt="Property Manager" onerror="this.style.display='none';"><span class="icon-alt">Property Mgr</span></div>
-              <div class="icon-label">Property Manager</div>
-            </div>
+            <a class="app-icon" href="JobPix.html"><div class="icon-square"><img src="" alt="JobPix" onerror="this.style.display='none';"><span class="icon-alt">JobPix</span></div><div class="icon-label">JobPix</div></a>
+            <a class="app-icon" href="BusinessSaaS.html"><div class="icon-square"><img src="" alt="Business SaaS" onerror="this.style.display='none';"><span class="icon-alt">Business SaaS</span></div><div class="icon-label">Business SaaS</div></a>
+            <a class="app-icon" href="BankPix.html"><div class="icon-square"><img src="" alt="BankPix" onerror="this.style.display='none';"><span class="icon-alt">BankPix</span></div><div class="icon-label">BankPix</div></a>
+            <a class="app-icon" href="PropertyManager.html"><div class="icon-square"><img src="" alt="Property Manager" onerror="this.style.display='none';"><span class="icon-alt">Property Mgr</span></div><div class="icon-label">Property Manager</div></a>
           </div>
           <div class="icon-grid" style="margin-top:8px;">
-            <div class="app-icon" onclick="openApp('Building Manager')">
-              <div class="icon-square"><img src="" alt="Building Manager" onerror="this.style.display='none';"><span class="icon-alt">Building Mgr</span></div>
-              <div class="icon-label">Building Manager</div>
-            </div>
+            <a class="app-icon" href="BuildingManager.html"><div class="icon-square"><img src="" alt="Building Manager" onerror="this.style.display='none';"><span class="icon-alt">Building Mgr</span></div><div class="icon-label">Building Manager</div></a>
           </div>
         </div>
       </div>
 
-      <!-- PAGE 3 -->
       <div class="page" id="page3">
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Society & Power</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Society & Power</div></div>
           <div class="icon-grid">
-            <div class="app-icon" onclick="openApp('MessagePix')">
-              <div class="icon-square"><img src="" alt="MessagePix" onerror="this.style.display='none';"><span class="icon-alt">MessagePix</span></div>
-              <div class="icon-label">MessagePix</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Partai')">
-              <div class="icon-square"><img src="" alt="Partai" onerror="this.style.display='none';"><span class="icon-alt">Partai</span></div>
-              <div class="icon-label">Partai</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Law & Dark Way')">
-              <div class="icon-square"><img src="" alt="Law & Dark Way" onerror="this.style.display='none';"><span class="icon-alt">Law & Dark Way</span></div>
-              <div class="icon-label">Law & Dark Way</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Public Service')">
-              <div class="icon-square"><img src="" alt="Public Service" onerror="this.style.display='none';"><span class="icon-alt">Public Service</span></div>
-              <div class="icon-label">Public Service</div>
-            </div>
+            <a class="app-icon" href="MessagePix.html"><div class="icon-square"><img src="" alt="MessagePix" onerror="this.style.display='none';"><span class="icon-alt">MessagePix</span></div><div class="icon-label">MessagePix</div></a>
+            <a class="app-icon" href="Partai.html"><div class="icon-square"><img src="" alt="Partai" onerror="this.style.display='none';"><span class="icon-alt">Partai</span></div><div class="icon-label">Partai</div></a>
+            <a class="app-icon" href="LawDarkWay.html"><div class="icon-square"><img src="" alt="Law & Dark Way" onerror="this.style.display='none';"><span class="icon-alt">Law & Dark Way</span></div><div class="icon-label">Law & Dark Way</div></a>
+            <a class="app-icon" href="PublicService.html"><div class="icon-square"><img src="" alt="Public Service" onerror="this.style.display='none';"><span class="icon-alt">Public Service</span></div><div class="icon-label">Public Service</div></a>
           </div>
         </div>
-
         <div class="category-section">
-          <div class="category-title-box">
-            <div class="category-title-main">Knowledge, World, Legacy & Utilitas</div>
-          </div>
+          <div class="category-title-box"><div class="category-title-main">Knowledge, World, Legacy & Utilitas</div></div>
           <div class="icon-grid">
-            <div class="app-icon" onclick="openApp('Research Lab')">
-              <div class="icon-square"><img src="" alt="Research Lab" onerror="this.style.display='none';"><span class="icon-alt">Research Lab</span></div>
-              <div class="icon-label">Research Lab</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Travel ID')">
-              <div class="icon-square"><img src="" alt="Travel ID" onerror="this.style.display='none';"><span class="icon-alt">Travel ID</span></div>
-              <div class="icon-label">Travel ID</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Legacy')">
-              <div class="icon-square"><img src="" alt="Legacy" onerror="this.style.display='none';"><span class="icon-alt">Legacy</span></div>
-              <div class="icon-label">Legacy</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Inventori')">
-              <div class="icon-square"><img src="" alt="Inventori" onerror="this.style.display='none';"><span class="icon-alt">Inventori</span></div>
-              <div class="icon-label">Inventori</div>
-            </div>
+            <a class="app-icon" href="ResearchLab.html"><div class="icon-square"><img src="" alt="Research Lab" onerror="this.style.display='none';"><span class="icon-alt">Research Lab</span></div><div class="icon-label">Research Lab</div></a>
+            <a class="app-icon" href="TravelID.html"><div class="icon-square"><img src="" alt="Travel ID" onerror="this.style.display='none';"><span class="icon-alt">Travel ID</span></div><div class="icon-label">Travel ID</div></a>
+            <a class="app-icon" href="Legacy.html"><div class="icon-square"><img src="" alt="Legacy" onerror="this.style.display='none';"><span class="icon-alt">Legacy</span></div><div class="icon-label">Legacy</div></a>
+            <a class="app-icon" href="Inventori.html"><div class="icon-square"><img src="" alt="Inventori" onerror="this.style.display='none';"><span class="icon-alt">Inventori</span></div><div class="icon-label">Inventori</div></a>
           </div>
           <div class="icon-grid" style="margin-top:8px;">
-            <div class="app-icon" onclick="openApp('Journal & Memory')">
-              <div class="icon-square"><img src="" alt="Journal & Memory" onerror="this.style.display='none';"><span class="icon-alt">Journal & Memory</span></div>
-              <div class="icon-label">Journal & Memory</div>
-            </div>
-            <div class="app-icon" onclick="openApp('Financial Expense')">
-              <div class="icon-square"><img src="" alt="Financial Expense" onerror="this.style.display='none';"><span class="icon-alt">Financial Expense</span></div>
-              <div class="icon-label">Financial Expense</div>
-            </div>
+            <a class="app-icon" href="JournalMemory.html"><div class="icon-square"><img src="" alt="Journal & Memory" onerror="this.style.display='none';"><span class="icon-alt">Journal & Memory</span></div><div class="icon-label">Journal & Memory</div></a>
+            <a class="app-icon" href="JournalMemory2.html"><div class="icon-square"><img src="" alt="Journal & Memory 2" onerror="this.style.display='none';"><span class="icon-alt">Journal & Memory</span></div><div class="icon-label">Journal & Memory</div></a>
+            <a class="app-icon" href="FinancialExpense.html"><div class="icon-square"><img src="" alt="Financial Expense" onerror="this.style.display='none';"><span class="icon-alt">Financial Expense</span></div><div class="icon-label">Financial Expense</div></a>
           </div>
         </div>
       </div>
-
     </div>
   </div>
 
-  <!-- DOT INDICATORS -->
-  <div class="dot-indicators" id="dotIndicators">
-    <button class="dot active" data-page="0" onclick="goToPage(0)"></button>
-    <button class="dot" data-page="1" onclick="goToPage(1)"></button>
-    <button class="dot" data-page="2" onclick="goToPage(2)"></button>
+  <div class="dot-indicators">
+    <button class="dot active" onclick="goToPage(0)"></button>
+    <button class="dot" onclick="goToPage(1)"></button>
+    <button class="dot" onclick="goToPage(2)"></button>
   </div>
-
   <div class="swipe-hint">← Geser untuk navigasi →</div>
+</div>
+
+<!-- PHOTO ZOOM -->
+<div class="photo-zoom-modal" id="photoZoomModal">
+  <button class="photo-zoom-close" id="photoZoomClose">✕</button>
+  <div class="photo-zoom-container">
+    <img class="photo-zoom-img" id="photoZoomImg" src="" alt="Foto Karakter Zoom">
+    <div class="photo-zoom-placeholder" id="photoZoomPlaceholder"><div>👤</div><span>Foto Karakter</span></div>
+  </div>
+  <div class="zoom-controls">
+    <button class="zoom-btn" id="zoomOutBtn">−</button>
+    <span class="zoom-level" id="zoomLevel">100%</span>
+    <button class="zoom-btn" id="zoomInBtn">+</button>
+    <button class="zoom-btn reset" id="zoomResetBtn">Reset</button>
+  </div>
 </div>
 
 <!-- THEME MODAL -->
 <div class="theme-modal" id="themeModal">
   <div class="theme-modal-content">
-    <h3>✦ Pilih Tema ✦</h3>
-    <div class="theme-options">
-      <div class="theme-option" onclick="applyTheme('warm')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #d4a574, #c97b6b);"></div>
-        <div><span>Warm Elegant</span><span class="theme-desc">Coklat hangat dengan aksen emas</span></div>
-      </div>
-      <div class="theme-option" onclick="applyTheme('default')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #7ef0e0, #5ce0d0);"></div>
-        <div><span>Classic Blue</span><span class="theme-desc">Biru muda klasik</span></div>
-      </div>
-      <div class="theme-option" onclick="applyTheme('green')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #4ade80, #22c55e);"></div>
-        <div><span>Nature Green</span><span class="theme-desc">Hijau alami</span></div>
-      </div>
-      <div class="theme-option" onclick="applyTheme('gray')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #9ca3af, #6b7280);"></div>
-        <div><span>Silver Gray</span><span class="theme-desc">Abu-abu elegan</span></div>
-      </div>
-      <div class="theme-option" onclick="applyTheme('dark')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #1e1e2e, #313244);"></div>
-        <div><span>Midnight Dark</span><span class="theme-desc">Gelap misterius</span></div>
-      </div>
-      <div class="theme-option" onclick="applyTheme('royal')">
-        <div class="color-preview" style="background: linear-gradient(135deg, #6b21a8, #9333ea);"></div>
-        <div><span>Royal Purple</span><span class="theme-desc">Ungu kerajaan</span></div>
-      </div>
+    <h3>🖼️ Pilih Wallpaper</h3>
+    <p class="theme-modal-sub">Tema mengganti gambar latar konten, bukan header</p>
+    <div class="wp-grid" id="wpGrid"></div>
+    <div class="custom-row">
+      <input type="text" id="customWpInput" placeholder="Tempel URL gambar...">
+      <button onclick="applyCustomWallpaper()">Pakai</button>
     </div>
     <button class="theme-close" onclick="closeThemeModal()">Tutup</button>
   </div>
 </div>
 
-<!-- APP PAGE OVERLAY -->
-<div class="app-page-overlay" id="appPageOverlay">
-  <div class="app-page-header">
-    <button class="app-page-back" onclick="closeAppPage()">◀</button>
-    <div class="app-page-title" id="appPageTitle">App Name</div>
-  </div>
-  <div class="app-page-content">
-    <div class="big-icon" id="appPageIcon">
-      <img src="" alt="Icon Aplikasi" onerror="this.style.display='none';">
-      <span class="icon-alt" id="appPageIconAlt">App Icon</span>
-    </div>
-    <p id="appPageDesc">Halaman aplikasi akan dimuat di sini.</p>
-  </div>
-</div>
-
 <script>
-  let currentPage = 0;
-  const totalPages = 3;
+  const wallpapers = [
+    { name: 'Autumn',  url: 'https://picsum.photos/seed/autumnwood/900/1600' },
+    { name: 'Mountain',url: 'https://picsum.photos/seed/mountainview/900/1600' },
+    { name: 'Ocean',   url: 'https://picsum.photos/seed/oceanblue/900/1600' },
+    { name: 'Forest',  url: 'https://picsum.photos/seed/deepforest/900/1600' },
+    { name: 'City',    url: 'https://picsum.photos/seed/citynight/900/1600' },
+    { name: 'Space',   url: 'https://picsum.photos/seed/deepspace/900/1600' },
+    { name: 'Sakura',  url: 'https://picsum.photos/seed/sakurabloom/900/1600' },
+    { name: 'Desert',  url: 'https://picsum.photos/seed/goldendesert/900/1600' },
+  ];
+
+  const wallA = document.getElementById('wallA');
+  const wallB = document.getElementById('wallB');
+  let activeLayer = 'A';
+
+  function setWallpaper(url, index) {
+    const inactive = activeLayer === 'A' ? wallB : wallA;
+    const active = activeLayer === 'A' ? wallA : wallB;
+    inactive.style.backgroundImage = `url('${url}')`;
+    inactive.style.opacity = '1';
+    active.style.opacity = '0';
+    activeLayer = (activeLayer === 'A') ? 'B' : 'A';
+    if (index !== undefined) {
+      document.querySelectorAll('.wp-thumb').forEach((t, i) => t.classList.toggle('selected', i === index));
+    }
+  }
+
+  const wpGrid = document.getElementById('wpGrid');
+  wallpapers.forEach((wp, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'wp-thumb' + (i === 0 ? ' selected' : '');
+    thumb.style.backgroundImage = `url('${wp.url}')`;
+    thumb.innerHTML = `<span class="wp-check">✓</span><span class="wp-name">${wp.name}</span>`;
+    thumb.onclick = () => setWallpaper(wp.url, i);
+    wpGrid.appendChild(thumb);
+  });
+
+  function applyCustomWallpaper() {
+    const url = document.getElementById('customWpInput').value.trim();
+    if (!url) return;
+    setWallpaper(url);
+    document.querySelectorAll('.wp-thumb').forEach(t => t.classList.remove('selected'));
+    closeThemeModal();
+  }
+  setWallpaper(wallpapers[0].url, 0);
+
+  // SLIDER
+  let currentPage = 0; const totalPages = 3;
   const sliderTrack = document.getElementById('sliderTrack');
   const dots = document.querySelectorAll('.dot');
-
-  function goToPage(pageIndex) {
-    if (pageIndex < 0 || pageIndex >= totalPages) return;
-    currentPage = pageIndex;
-    sliderTrack.style.transform = `translateX(-${currentPage * 100}%)`;
-    updateDots();
+  function goToPage(p) {
+    if (p < 0 || p >= totalPages) return;
+    currentPage = p;
+    sliderTrack.style.transform = `translateX(-${p * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === p));
   }
-
-  function updateDots() {
-    dots.forEach((dot, i) => dot.classList.toggle('active', i === currentPage));
-  }
-
-  document.getElementById('backBtn').addEventListener('click', () => {
-    if (currentPage > 0) goToPage(currentPage - 1);
-  });
-
-  let touchStartX = 0, touchStartY = 0;
-  const sliderContainer = document.getElementById('sliderContainer');
-
-  sliderContainer.addEventListener('touchstart', (e) => {
-    touchStartX = e.changedTouches[0].screenX;
-    touchStartY = e.changedTouches[0].screenY;
+  let tsX = 0, tsY = 0;
+  const sc = document.getElementById('sliderContainer');
+  sc.addEventListener('touchstart', e => { tsX = e.changedTouches[0].screenX; tsY = e.changedTouches[0].screenY; }, { passive: true });
+  sc.addEventListener('touchend', e => {
+    const dx = tsX - e.changedTouches[0].screenX, dy = Math.abs(tsY - e.changedTouches[0].screenY);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > dy) { dx > 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1); }
   }, { passive: true });
-
-  sliderContainer.addEventListener('touchend', (e) => {
-    const diffX = touchStartX - e.changedTouches[0].screenX;
-    const diffY = Math.abs(touchStartY - e.changedTouches[0].screenY);
-    if (Math.abs(diffX) > 40 && Math.abs(diffX) > diffY) {
-      if (diffX > 0) goToPage(currentPage + 1);
-      else goToPage(currentPage - 1);
-    }
-  }, { passive: true });
-
-  let isDragging = false, dragStartX = 0;
-  sliderContainer.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    dragStartX = e.clientX;
+  let drag = false, dsX = 0;
+  sc.addEventListener('mousedown', e => { drag = true; dsX = e.clientX; });
+  document.addEventListener('mouseup', e => {
+    if (!drag) return; drag = false;
+    const dx = dsX - e.clientX;
+    if (Math.abs(dx) > 40) { dx > 0 ? goToPage(currentPage + 1) : goToPage(currentPage - 1); }
   });
-  document.addEventListener('mouseup', (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-    const diffX = dragStartX - e.clientX;
-    if (Math.abs(diffX) > 40) {
-      if (diffX > 0) goToPage(currentPage + 1);
-      else goToPage(currentPage - 1);
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
     if (e.key === 'ArrowRight') goToPage(currentPage + 1);
   });
 
+  // PHOTO ZOOM
+  const fotoTrigger = document.getElementById('fotoTrigger');
+  const pzModal = document.getElementById('photoZoomModal');
+  const pzImg = document.getElementById('photoZoomImg');
+  const pzPh = document.getElementById('photoZoomPlaceholder');
+  let zoom = 1; const MINZ = 0.5, MAXZ = 3, STEP = 0.25;
+  function applyZoom() { pzImg.style.transform = `scale(${zoom})`; document.getElementById('zoomLevel').textContent = Math.round(zoom * 100) + '%'; }
+  function openZoom() {
+    const img = fotoTrigger.querySelector('img');
+    if (img && img.src && img.style.display !== 'none') { pzImg.src = img.src; pzImg.style.display = 'block'; pzPh.style.display = 'none'; }
+    else { pzImg.style.display = 'none'; pzPh.style.display = 'flex'; }
+    zoom = 1; applyZoom(); pzModal.classList.add('show');
+  }
+  function closeZoom() { pzModal.classList.remove('show'); }
+  function zIn() { if (zoom < MAXZ) { zoom = Math.min(MAXZ, zoom + STEP); applyZoom(); } }
+  function zOut() { if (zoom > MINZ) { zoom = Math.max(MINZ, zoom - STEP); applyZoom(); } }
+  function zReset() { zoom = 1; applyZoom(); }
+  fotoTrigger.addEventListener('click', openZoom);
+  document.getElementById('photoZoomClose').addEventListener('click', closeZoom);
+  document.getElementById('zoomInBtn').addEventListener('click', zIn);
+  document.getElementById('zoomOutBtn').addEventListener('click', zOut);
+  document.getElementById('zoomResetBtn').addEventListener('click', zReset);
+  pzModal.addEventListener('click', e => { if (e.target === pzModal) closeZoom(); });
+  let ipd = 0, iz = 1;
+  pzModal.addEventListener('touchstart', e => { if (e.touches.length === 2) { ipd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); iz = zoom; } }, { passive: true });
+  pzModal.addEventListener('touchmove', e => {
+    if (e.touches.length === 2) { e.preventDefault();
+      const cd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      zoom = Math.max(MINZ, Math.min(MAXZ, iz * (cd / ipd))); applyZoom(); }
+  }, { passive: false });
+  pzModal.addEventListener('wheel', e => { e.preventDefault(); e.deltaY < 0 ? zIn() : zOut(); }, { passive: false });
+  document.addEventListener('keydown', e => {
+    if (!pzModal.classList.contains('show')) return;
+    if (e.key === 'Escape') closeZoom();
+    if (e.key === '+' || e.key === '=') zIn();
+    if (e.key === '-') zOut();
+    if (e.key === '0') zReset();
+  });
+
+  // THEME MODAL
   const themeModal = document.getElementById('themeModal');
   document.getElementById('themeBtn').addEventListener('click', () => themeModal.classList.add('show'));
   function closeThemeModal() { themeModal.classList.remove('show'); }
-  themeModal.addEventListener('click', (e) => { if (e.target === themeModal) closeThemeModal(); });
-
-  const themes = {
-    warm: {
-      '--header-bg': 'linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 40%, #6b3a7d 70%, #8b4a6b 100%)',
-      '--header-accent': '#d4a574', '--header-text': '#f5f0e8', '--header-subtext': '#c9b896',
-      '--card-bg': 'rgba(255, 255, 255, 0.08)', '--card-border': 'rgba(212, 165, 116, 0.3)',
-      '--page-bg': '#faf6f1',
-      '--menu-bar': 'linear-gradient(90deg, #3d2817 0%, #5a3d2b 50%, #3d2817 100%)', '--menu-text': '#f5f0e8',
-      '--category-title': '#6b3a5c',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(212, 165, 116, 0.12), rgba(201, 123, 107, 0.08))',
-      '--category-box-border': 'rgba(212, 165, 116, 0.4)',
-      '--icon-bg': '#f5e6d3', '--icon-border': '#c9a87c',
-      '--text-primary': '#2d1b0e', '--text-secondary': '#6b5344',
-      '--accent-gold': '#d4a574', '--accent-rose': '#c97b6b',
-      '--dot-active': '#c97b6b', '--dot-inactive': '#d4c4b0',
-      '--back-btn-bg': 'linear-gradient(135deg, #c97b6b, #a85d4d)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #d4a574, #b8895a)', '--theme-btn-text': '#2d1b0e',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #d4a574, #c97b6b, #d4a574)',
-    },
-    default: {
-      '--header-bg': 'linear-gradient(135deg, #1e3a5f 0%, #2d5a8f 40%, #3a7abf 70%, #4a9adf 100%)',
-      '--header-accent': '#7ef0e0', '--header-text': '#f0f9ff', '--header-subtext': '#a8d8ea',
-      '--card-bg': 'rgba(255, 255, 255, 0.1)', '--card-border': 'rgba(126, 240, 224, 0.3)',
-      '--page-bg': '#f0f7fa',
-      '--menu-bar': 'linear-gradient(90deg, #1e3a5f 0%, #2d5a8f 50%, #1e3a5f 100%)', '--menu-text': '#f0f9ff',
-      '--category-title': '#1e5a8f',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(126, 240, 224, 0.15), rgba(92, 224, 208, 0.08))',
-      '--category-box-border': 'rgba(126, 240, 224, 0.4)',
-      '--icon-bg': '#d4f5f0', '--icon-border': '#5ce0d0',
-      '--text-primary': '#1e3a5f', '--text-secondary': '#4a7a9f',
-      '--accent-gold': '#5ce0d0', '--accent-rose': '#4ab8d8',
-      '--dot-active': '#2d8faf', '--dot-inactive': '#a8c8d8',
-      '--back-btn-bg': 'linear-gradient(135deg, #4a9adf, #2d7abf)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #7ef0e0, #5ce0d0)', '--theme-btn-text': '#1e3a5f',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #7ef0e0, #4ab8d8, #7ef0e0)',
-    },
-    green: {
-      '--header-bg': 'linear-gradient(135deg, #1a3a2a 0%, #2d5a3f 40%, #3a7a55 70%, #4a9a6b 100%)',
-      '--header-accent': '#4ade80', '--header-text': '#f0fdf4', '--header-subtext': '#a7d8b8',
-      '--card-bg': 'rgba(255, 255, 255, 0.1)', '--card-border': 'rgba(74, 222, 128, 0.3)',
-      '--page-bg': '#f0fdf4',
-      '--menu-bar': 'linear-gradient(90deg, #1a3a2a 0%, #2d5a3f 50%, #1a3a2a 100%)', '--menu-text': '#f0fdf4',
-      '--category-title': '#166534',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(34, 197, 94, 0.08))',
-      '--category-box-border': 'rgba(74, 222, 128, 0.4)',
-      '--icon-bg': '#dcfce7', '--icon-border': '#22c55e',
-      '--text-primary': '#14532d', '--text-secondary': '#4a7a5f',
-      '--accent-gold': '#22c55e', '--accent-rose': '#16a34a',
-      '--dot-active': '#16a34a', '--dot-inactive': '#a7d8b8',
-      '--back-btn-bg': 'linear-gradient(135deg, #22c55e, #16a34a)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #4ade80, #22c55e)', '--theme-btn-text': '#14532d',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #4ade80, #16a34a, #4ade80)',
-    },
-    gray: {
-      '--header-bg': 'linear-gradient(135deg, #374151 0%, #4b5563 40%, #6b7280 70%, #9ca3af 100%)',
-      '--header-accent': '#d1d5db', '--header-text': '#f9fafb', '--header-subtext': '#9ca3af',
-      '--card-bg': 'rgba(255, 255, 255, 0.08)', '--card-border': 'rgba(209, 213, 219, 0.3)',
-      '--page-bg': '#f3f4f6',
-      '--menu-bar': 'linear-gradient(90deg, #374151 0%, #4b5563 50%, #374151 100%)', '--menu-text': '#f9fafb',
-      '--category-title': '#4b5563',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(156, 163, 175, 0.15), rgba(107, 114, 128, 0.08))',
-      '--category-box-border': 'rgba(156, 163, 175, 0.4)',
-      '--icon-bg': '#e5e7eb', '--icon-border': '#9ca3af',
-      '--text-primary': '#1f2937', '--text-secondary': '#6b7280',
-      '--accent-gold': '#9ca3af', '--accent-rose': '#6b7280',
-      '--dot-active': '#6b7280', '--dot-inactive': '#d1d5db',
-      '--back-btn-bg': 'linear-gradient(135deg, #6b7280, #4b5563)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #9ca3af, #6b7280)', '--theme-btn-text': '#1f2937',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #d1d5db, #9ca3af, #d1d5db)',
-    },
-    dark: {
-      '--header-bg': 'linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 40%, #2d2d44 70%, #3d3d5c 100%)',
-      '--header-accent': '#60a5fa', '--header-text': '#e0e0f0', '--header-subtext': '#8888a8',
-      '--card-bg': 'rgba(255, 255, 255, 0.05)', '--card-border': 'rgba(96, 165, 250, 0.2)',
-      '--page-bg': '#1a1a2e',
-      '--menu-bar': 'linear-gradient(90deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%)', '--menu-text': '#e0e0f0',
-      '--category-title': '#60a5fa',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(167, 139, 250, 0.06))',
-      '--category-box-border': 'rgba(96, 165, 250, 0.35)',
-      '--icon-bg': '#2a2a4a', '--icon-border': '#60a5fa',
-      '--text-primary': '#e0e0f0', '--text-secondary': '#8888a8',
-      '--accent-gold': '#60a5fa', '--accent-rose': '#a78bfa',
-      '--dot-active': '#60a5fa', '--dot-inactive': '#3d3d5c',
-      '--back-btn-bg': 'linear-gradient(135deg, #60a5fa, #3b82f6)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #a78bfa, #8b5cf6)', '--theme-btn-text': '#f0f0ff',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #60a5fa, #a78bfa, #60a5fa)',
-    },
-    royal: {
-      '--header-bg': 'linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 30%, #6b3a9d 60%, #9333ea 100%)',
-      '--header-accent': '#fbbf24', '--header-text': '#faf5ff', '--header-subtext': '#c4b5d8',
-      '--card-bg': 'rgba(255, 255, 255, 0.08)', '--card-border': 'rgba(251, 191, 36, 0.3)',
-      '--page-bg': '#faf5ff',
-      '--menu-bar': 'linear-gradient(90deg, #2d1b4e 0%, #4a2c6e 50%, #2d1b4e 100%)', '--menu-text': '#faf5ff',
-      '--category-title': '#6b21a8',
-      '--category-box-bg': 'linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(168, 85, 247, 0.06))',
-      '--category-box-border': 'rgba(251, 191, 36, 0.4)',
-      '--icon-bg': '#f3e8ff', '--icon-border': '#a855f7',
-      '--text-primary': '#3b0764', '--text-secondary': '#7c3aed',
-      '--accent-gold': '#fbbf24', '--accent-rose': '#a855f7',
-      '--dot-active': '#a855f7', '--dot-inactive': '#d8b4fe',
-      '--back-btn-bg': 'linear-gradient(135deg, #a855f7, #7c3aed)',
-      '--theme-btn-bg': 'linear-gradient(135deg, #fbbf24, #f59e0b)', '--theme-btn-text': '#3b0764',
-      '--flag-bg': 'linear-gradient(135deg, #c0392b, #e74c3c)',
-      '--flag-border': 'rgba(231, 76, 60, 0.5)',
-      '--avatar-ring': 'linear-gradient(135deg, #fbbf24, #a855f7, #fbbf24)',
-    }
-  };
-
-  function applyTheme(themeName) {
-    const theme = themes[themeName];
-    if (!theme) return;
-    const root = document.documentElement;
-    Object.entries(theme).forEach(([prop, value]) => root.style.setProperty(prop, value));
-    closeThemeModal();
-  }
-
-  function openApp(appName) {
-    document.getElementById('appPageTitle').textContent = appName;
-    document.getElementById('appPageIconAlt').textContent = appName;
-    document.getElementById('appPageDesc').textContent =
-      `Halaman "${appName}" akan dimuat di sini. Fitur ini dapat dikembangkan lebih lanjut sesuai kebutuhan game.`;
-    document.getElementById('appPageOverlay').classList.add('show');
-  }
-
-  function closeAppPage() {
-    document.getElementById('appPageOverlay').classList.remove('show');
-  }
+  themeModal.addEventListener('click', e => { if (e.target === themeModal) closeThemeModal(); });
 
   goToPage(0);
 </script>
-
 </body>
 </html>
