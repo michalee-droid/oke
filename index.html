@@ -1,0 +1,965 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                .loading-pop {
+  /* State awal: kecil & transparan di tengah (karena parent flex-center) */
+  transform: scale(0.3);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+
+.loading-pop.visible {
+  transform: scale(1);
+  opacity: 1;
+}
+
+
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PixLife — Buat Karakter Baru</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg-fallback: #1a0f2e;
+    --text: #f5f0e8;
+    --text-dim: rgba(245,240,232,0.7);
+    --accent-gold: #e8c39a;
+    --accent-rose: #e0917f;
+    --panel-bg: rgba(10,6,18,0.82);
+    --panel-border: rgba(232,195,154,0.3);
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.14);
+  }
+  html, body { height:100%; width:100%; overflow:hidden; position:fixed; font-family:'Inter',sans-serif; background:var(--bg-fallback); color:var(--text); touch-action:none; }
+
+  .bg-layer { position:fixed; inset:0; z-index:0; background-size:cover; background-position:center; background-repeat:no-repeat; transition:opacity 0.8s ease; background-color:var(--bg-fallback); }
+  .bg-layer::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,6,18,0.55) 0%, rgba(10,6,18,0.35) 40%, rgba(10,6,18,0.65) 100%); pointer-events:none; }
+  #bgA { opacity:1; } #bgB { opacity:0; }
+
+  .app { position:relative; z-index:1; width:100vw; height:100vh; max-width:480px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; }
+  @media (min-width:481px){ .app{ height:95vh; max-height:900px; border-radius:32px; box-shadow:0 0 60px rgba(0,0,0,0.6); } }
+
+  .top-bar { display:flex; align-items:center; padding:12px 14px; flex-shrink:0; }
+  .back-btn { width:38px; height:38px; border-radius:10px; border:1.5px solid var(--panel-border); background:var(--panel-bg); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--text); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s ease; }
+  .back-btn:active{transform:scale(0.92)}
+  .back-btn:disabled{opacity:0.3;cursor:not-allowed}
+  .top-title { flex:1; text-align:center; font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--accent-gold); letter-spacing:1.5px; text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,0.6); }
+  .top-spacer { width:38px; }
+
+  .steps-container { flex:1; position:relative; overflow:hidden; }
+  .step { position:absolute; inset:0; padding:14px 16px 16px; overflow-y:auto; -webkit-overflow-scrolling:touch; opacity:0; pointer-events:none; transition:opacity 0.4s ease, transform 0.4s ease; transform:translateX(0); }
+  .step.active { opacity:1; pointer-events:auto; }
+  .step.exit-left { transform:translateX(-40px); opacity:0; }
+  .step.exit-right { transform:translateX(40px); opacity:0; }
+  .step.enter-left { transform:translateX(-40px); }
+  .step.enter-right { transform:translateX(40px); }
+  .step::-webkit-scrollbar{width:3px} .step::-webkit-scrollbar-thumb{background:rgba(232,195,154,0.4);border-radius:3px}
+
+  .panel { background:var(--panel-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1.5px solid var(--panel-border); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+  .panel-title { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--accent-gold); margin-bottom:10px; letter-spacing:0.5px; }
+  .era-badge { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,rgba(232,195,154,0.2),rgba(224,145,127,0.15)); border:1px solid var(--accent-gold); border-radius:20px; padding:4px 12px; font-size:10px; font-weight:700; color:var(--accent-gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px; }
+  .era-badge .dot { width:6px; height:6px; border-radius:50%; background:var(--accent-gold); box-shadow:0 0 6px var(--accent-gold); animation:pulse 1.5s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .bg-preview { width:100%; height:140px; border-radius:10px; overflow:hidden; background:var(--bg-fallback); border:1px solid var(--card-border); margin-bottom:10px; position:relative; }
+  .bg-preview .bg-img { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 0.6s ease; }
+  .bg-preview .bg-img.show { opacity:1; }
+  .bg-preview .nuance { position:absolute; bottom:8px; left:10px; font-size:10px; color:var(--text); background:rgba(0,0,0,0.5); padding:3px 8px; border-radius:6px; backdrop-filter:blur(6px); }
+  .bg-preview .loading-spin { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:11px; }
+
+  .era-list { display:flex; flex-direction:column; gap:6px; }
+  .era-item { background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; padding:10px 12px; cursor:pointer; transition:all 0.25s ease; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .era-item:hover{border-color:var(--accent-gold);background:rgba(232,195,154,0.08)}
+  .era-item:active{transform:scale(0.98)}
+  .era-item.active { border-color:var(--accent-gold); background:rgba(232,195,154,0.15); box-shadow:0 0 0 1px var(--accent-gold); }
+  .era-item-name { font-family:'Playfair Display',serif; font-size:13px; font-weight:600; color:var(--text); }
+  .era-item-year { font-size:10px; color:var(--text-dim); margin-top:2px; }
+
+  .desc-box { background:rgba(0,0,0,0.3); border-left:3px solid var(--accent-gold); border-radius:8px; padding:10px 12px; margin-top:10px; min-height:60px; }
+  .desc-line { font-size:11px; color:var(--text); line-height:1.5; opacity:0; transform:translateY(8px); transition:opacity 0.4s ease, transform 0.4s ease; }
+  .desc-line.show { opacity:1; transform:translateY(0); }
+  .desc-line + .desc-line { margin-top:4px; }
+
+  .select-wrap { position:relative; }
+  .select-btn { width:100%; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; padding:12px 14px; color:var(--text); font-family:'Inter',sans-serif; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; transition:all 0.2s ease; }
+  .select-btn:active{transform:scale(0.98)}
+  .select-btn .arrow { transition:transform 0.3s ease; }
+  .select-btn.open .arrow { transform:rotate(180deg); }
+  .select-dropdown { position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--panel-bg); backdrop-filter:blur(12px); border:1.5px solid var(--panel-border); border-radius:10px; overflow:hidden; z-index:10; max-height:0; opacity:0; transition:max-height 0.3s ease, opacity 0.3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.5); }
+  .select-dropdown.open { max-height:240px; opacity:1; }
+  .select-option { padding:10px 14px; cursor:pointer; font-size:12px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px; transition:background 0.2s ease; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .select-option:last-child{border-bottom:none}
+  .select-option:hover{background:rgba(232,195,154,0.1)}
+  .select-option.active{background:rgba(232,195,154,0.15);color:var(--accent-gold)}
+  .select-option .flag-thumb { width:24px; height:16px; border-radius:3px; background-size:cover; background-position:center; border:1px solid rgba(255,255,255,0.2); }
+
+  .field { margin-bottom:10px; }
+  .field-label { font-size:9px; font-weight:700; color:var(--accent-gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px; }
+  .field-input { width:100%; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; padding:10px 12px; color:var(--text); font-family:'Inter',sans-serif; font-size:13px; font-weight:600; outline:none; transition:border-color 0.2s ease; }
+  .field-input:focus{border-color:var(--accent-gold)}
+  .field-input::placeholder{color:var(--text-dim)}
+
+  .nama-row { display:flex; gap:6px; align-items:stretch; }
+  .nama-row .field-input { flex:1; }
+  .rand-btn-small { background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; padding:0 14px; color:var(--accent-gold); font-family:'Inter',sans-serif; font-size:16px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .rand-btn-small:active{transform:scale(0.92)} .rand-btn-small:hover{border-color:var(--accent-gold);background:rgba(232,195,154,0.1)}
+
+  .gender-toggle { display:flex; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; padding:4px; gap:4px; }
+  .gender-opt { flex:1; padding:10px; border-radius:8px; border:none; background:transparent; color:var(--text-dim); font-family:'Inter',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.25s ease; }
+  .gender-opt.active { background:linear-gradient(135deg,var(--accent-gold),#c99a6b); color:#2d1b0e; box-shadow:0 2px 8px rgba(232,195,154,0.4); }
+
+  .age-row { display:flex; gap:6px; margin-bottom:6px; }
+  .age-btn { flex:1; padding:10px; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:10px; color:var(--text); font-family:'Inter',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s ease; }
+  .age-btn:active{transform:scale(0.95)} .age-btn.active{background:rgba(232,195,154,0.18);border-color:var(--accent-gold);color:var(--accent-gold)}
+
+  .personality-grid { display:flex; flex-wrap:wrap; gap:6px; }
+  .personality-chip { background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:20px; padding:6px 12px; font-size:11px; font-weight:600; color:var(--text); cursor:pointer; transition:all 0.25s ease; display:flex; align-items:center; gap:5px; }
+  .personality-chip:hover{border-color:var(--accent-gold)}
+  .personality-chip.active { background:rgba(232,195,154,0.18); border-color:var(--accent-gold); color:var(--accent-gold); }
+  .personality-chip .check { width:14px; height:14px; border-radius:50%; border:1.5px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:9px; transition:all 0.2s ease; }
+  .personality-chip.active .check { background:var(--accent-gold); color:#2d1b0e; }
+
+  .efek-personality { background:rgba(0,0,0,0.3); border:1px dashed var(--panel-border); border-radius:10px; overflow:hidden; max-height:0; opacity:0; transform:translateY(-6px); transition:max-height 0.4s ease, opacity 0.35s ease, transform 0.35s ease, margin 0.35s ease, padding 0.35s ease; margin-top:0; padding:0 12px; }
+  .efek-personality.show { max-height:200px; opacity:1; transform:translateY(0); margin-top:10px; padding:10px 12px; }
+  .efek-personality-title { font-size:10px; font-weight:700; color:var(--accent-gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; }
+  .efek-personality-list { display:flex; flex-direction:column; gap:4px; }
+  .efek-personality-item { font-size:11px; color:var(--text); display:flex; align-items:center; gap:6px; }
+  .efek-personality-item::before { content:'•'; color:var(--accent-gold); font-weight:bold; }
+
+  .avatar-preview { width:100%; aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:var(--bg-fallback); border:1px solid var(--card-border); margin-bottom:10px; position:relative; }
+  .avatar-preview .av-img { position:absolute; inset:0; background-size:cover; background-position:center top; transition:opacity 0.5s ease; }
+  .avatar-preview .av-label { position:absolute; bottom:8px; left:10px; font-size:9px; color:var(--text); background:rgba(0,0,0,0.5); padding:3px 8px; border-radius:6px; backdrop-filter:blur(6px); }
+
+  .summary-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .summary-cell { background:var(--card-bg); border:1px solid var(--card-border); border-radius:8px; padding:8px 10px; }
+  .summary-cell.full { grid-column:1/-1; }
+  .summary-label { font-size:8px; font-weight:700; color:var(--accent-gold); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:2px; }
+  .summary-val { font-family:'Playfair Display',serif; font-size:12px; font-weight:600; color:var(--text); }
+  .summary-val.big { font-size:14px; font-weight:700; }
+
+  .summary-avatar { width:100%; aspect-ratio:16/10; border-radius:10px; overflow:hidden; background:var(--bg-fallback); border:1px solid var(--card-border); margin-bottom:10px; position:relative; }
+  .summary-avatar .sa-img { position:absolute; inset:0; background-size:cover; background-position:center top; }
+
+  .zts-box { background:rgba(0,0,0,0.3); border-radius:10px; padding:10px 12px; margin-top:10px; }
+  .zts-row { display:flex; justify-content:space-between; padding:4px 0; font-size:11px; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .zts-row:last-child{border-bottom:none}
+  .zts-label { color:var(--text-dim); }
+  .zts-val { color:var(--text); font-weight:600; }
+
+  .start-btn {
+    width:100%; padding:14px;
+    background:linear-gradient(135deg,var(--accent-gold),#c99a6b);
+    border:none; border-radius:12px;
+    color:#2d1b0e; font-family:'Playfair Display',serif; font-size:15px; font-weight:700;
+    letter-spacing:1px; text-transform:uppercase;
+    cursor:pointer; box-shadow:0 6px 20px rgba(232,195,154,0.4);
+    transition:transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease;
+    margin-top:8px; position:relative; z-index:2;
+  }
+  .start-btn:active:not(.locked){transform:scale(0.97)}
+  .start-btn:hover:not(.locked){box-shadow:0 8px 28px rgba(232,195,154,0.55)}
+  .start-btn.locked { pointer-events:none; opacity:0.4; }
+
+  .next-btn { width:100%; padding:12px; background:linear-gradient(135deg,var(--accent-rose),#b85d4d); border:none; border-radius:12px; color:#fff; font-family:'Inter',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 14px rgba(224,145,127,0.4); transition:all 0.25s ease; margin-top:8px; }
+  .next-btn:active{transform:scale(0.97)}
+
+  /* ================================================================
+     LOADING POPCARD — VERSI FIXED (Scale Transform dari Tengah)
+     ================================================================ */
+  .loading-overlay {
+    position:fixed; inset:0; z-index:9998;
+    display:none;
+    justify-content:center; align-items:center;
+    padding:20px;
+    background:rgba(5,3,10,0.85);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+  }
+  .loading-overlay.show { display:flex; }
+
+  .loading-pop {
+    /* Ukuran final (popcard penuh) */
+    width:min(88vw, 400px);
+    height:min(70vh, 520px);
+    max-height:520px;
+    background:linear-gradient(135deg, #1a1028 0%, #241638 100%);
+    border:1.5px solid var(--panel-border);
+    border-radius:22px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.75), 0 0 0 1px rgba(232,195,154,0.2);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    padding:24px 22px;
+    /* State awal: kecil & transparan di tengah */
+    transform: scale(0.3);
+    opacity: 0;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.4s ease;
+  }
+
+  /* State: sudah muncul (dipanggil via JS) */
+  .loading-pop.visible {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  /* State: keluar */
+  .loading-pop.exiting {
+    transform: scale(0.9);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+
+  /* Konten popcard */
+  .pop-header {
+    width:100%;
+    text-align:center;
+    margin-bottom:16px;
+    padding-bottom:14px;
+    border-bottom:1px solid rgba(232,195,154,0.2);
+  }
+  .pop-title {
+    font-family:'Playfair Display',serif;
+    font-size:18px; font-weight:700;
+    color:var(--accent-gold);
+    letter-spacing:1.5px;
+    margin-bottom:8px;
+  }
+  .pop-status {
+    font-size:10px; font-weight:600;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .pop-status .status-dot {
+    display:inline-block; width:6px; height:6px;
+    border-radius:50%; background:var(--accent-gold);
+    box-shadow:0 0 6px var(--accent-gold);
+    animation:pulse 1.2s ease infinite;
+  }
+
+  .pop-body {
+    width:100%;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+  }
+
+  .spinner {
+    width:40px; height:40px;
+    border:3px solid rgba(232,195,154,0.15);
+    border-top-color:var(--accent-gold);
+    border-radius:50%;
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .progress-wrap { width:100%; display:flex; flex-direction:column; gap:8px; }
+  .progress-track {
+    width:100%; height:8px;
+    background:rgba(255,255,255,0.08);
+    border-radius:4px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .progress-fill {
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--accent-gold), var(--accent-rose));
+    border-radius:4px;
+    transition:width 0.15s ease;
+    box-shadow:0 0 8px rgba(232,195,154,0.5);
+  }
+  .progress-text {
+    font-family:'Inter',sans-serif;
+    font-size:12px; font-weight:700;
+    color:var(--accent-gold);
+    text-align:center;
+    letter-spacing:0.5px;
+  }
+
+  .pop-footer {
+    width:100%;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(232,195,154,0.2);
+  }
+  .tips-label {
+    font-size:9px; font-weight:700;
+    color:var(--accent-gold);
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    text-align:center;
+    margin-bottom:8px;
+  }
+  .tips-label::before { content:'💡 '; }
+  .tips-text {
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    color:var(--text);
+    text-align:center;
+    line-height:1.5;
+    min-height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:opacity 0.35s ease;
+    font-style:italic;
+  }
+  .tips-text.fade-out { opacity:0; }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.15s !important;
+    }
+    .loading-pop { transition-duration: 0.2s !important; }
+    .spinner { animation: none; border-top-color: var(--accent-gold); opacity: 0.6; }
+  }
+
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--panel-bg); backdrop-filter:blur(10px); border:1px solid var(--panel-border); border-radius:10px; padding:10px 16px; font-size:11px; font-weight:600; color:var(--text); z-index:10000; opacity:0; transition:all 0.3s ease; pointer-events:none; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgA"></div>
+<div class="bg-layer" id="bgB"></div>
+
+<div class="app">
+  <div class="top-bar">
+    <button class="back-btn" id="backBtn" disabled>◀</button>
+    <div class="top-title" id="topTitle">Dunia & Era</div>
+    <div class="top-spacer"></div>
+  </div>
+
+  <div class="steps-container">
+    <!-- STEP 1 -->
+    <div class="step active" id="step1">
+      <div class="panel">
+        <div class="panel-title">Negara</div>
+        <div class="select-wrap">
+          <button class="select-btn" id="negaraBtn"><span id="negaraLabel">🇩🇪 Jerman</span><span class="arrow">▼</span></button>
+          <div class="select-dropdown" id="negaraDropdown"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="era-badge"><span class="dot"></span><span id="badgeText">Jerman · Era Aktif</span></div>
+        <div class="bg-preview" id="bgPreview">
+          <div class="bg-img" id="bgPreviewImg"></div>
+          <div class="loading-spin" id="bgLoading">Memuat latar...</div>
+          <div class="nuance" id="bgNuance">Nuansa: Industri / Kota</div>
+        </div>
+        <div class="panel-title" style="margin-top:12px;">Pilih Era</div>
+        <div class="era-list" id="eraList"></div>
+        <div class="desc-box" id="descBox">
+          <div class="desc-line" id="descLine1"></div>
+          <div class="desc-line" id="descLine2"></div>
+        </div>
+      </div>
+      <button class="next-btn" id="next1">Lanjut ke Identitas & Usia ›</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="step2">
+      <div class="panel">
+        <div class="era-badge"><span class="dot"></span><span id="step2Badge">2000-an · Jerman</span></div>
+        <div class="avatar-preview" id="avatarPreview">
+          <div class="av-img" id="avatarImg"></div>
+          <div class="av-label" id="avatarLabel">Tampilan awal (acak berdasarkan gender)</div>
+        </div>
+        <div class="field">
+          <div class="field-label">Kota</div>
+          <div class="select-wrap">
+            <button class="select-btn" id="kotaBtn"><span id="kotaLabel">Pilih Kota...</span><span class="arrow">▼</span></button>
+            <div class="select-dropdown" id="kotaDropdown"></div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Gender</div>
+          <div class="gender-toggle" id="genderToggle">
+            <button class="gender-opt active" data-g="Pria">Pria</button>
+            <button class="gender-opt" data-g="Wanita">Wanita</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Nama</div>
+          <div class="nama-row">
+            <input class="field-input" id="namaInput" placeholder="Ketik nama...">
+            <button class="rand-btn-small" id="randNameBtn" title="Acak nama">🎲</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Usia</div>
+          <div class="age-row" id="ageRow">
+            <button class="age-btn" data-age="5">5</button>
+            <button class="age-btn" data-age="13">13</button>
+            <button class="age-btn active" data-age="18">18</button>
+            <button class="age-btn" data-age="25">25</button>
+          </div>
+          <input class="field-input" id="usiaInput" type="number" min="0" max="100" value="18">
+        </div>
+        <div class="field">
+          <div class="field-label">Personality (pilih maksimal 2)</div>
+          <div class="personality-grid" id="personalityGrid"></div>
+        </div>
+        <div class="efek-personality" id="efekPersonality">
+          <div class="efek-personality-title">Efek Personality — Tampil saat dipilih</div>
+          <div class="efek-personality-list" id="efekPersonalityList"></div>
+        </div>
+      </div>
+      <button class="next-btn" id="next2">Lanjut ke Ringkasan ›</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="step3">
+      <div class="panel">
+        <div class="panel-title">Ringkasan Karakter</div>
+        <div class="summary-avatar"><div class="sa-img" id="sumAvatar"></div></div>
+        <div class="summary-grid">
+          <div class="summary-cell"><div class="summary-label">Nama</div><div class="summary-val big" id="sumNama">-</div></div>
+          <div class="summary-cell"><div class="summary-label">Gender</div><div class="summary-val" id="sumGender">-</div></div>
+          <div class="summary-cell"><div class="summary-label">Usia</div><div class="summary-val" id="sumUsia">-</div></div>
+          <div class="summary-cell"><div class="summary-label">Era</div><div class="summary-val" id="sumEra">-</div></div>
+          <div class="summary-cell"><div class="summary-label">Negara</div><div class="summary-val" id="sumNegara">-</div></div>
+          <div class="summary-cell"><div class="summary-label">Lokasi</div><div class="summary-val" id="sumLokasi">-</div></div>
+          <div class="summary-cell full"><div class="summary-label">Personality</div><div class="summary-val" id="sumPersonality">-</div></div>
+        </div>
+        <div class="zts-box">
+          <div class="panel-title" style="font-size:12px;margin-bottom:6px;">Kondisi Awal (Zero to Success)</div>
+          <div class="zts-row"><span class="zts-label">Tanggal</span><span class="zts-val" id="sumTgl">-</span></div>
+          <div class="zts-row"><span class="zts-label">Modal</span><span class="zts-val">0 (Titik Nol)</span></div>
+          <div class="zts-row"><span class="zts-label">Pekerjaan</span><span class="zts-val">Belum Ada</span></div>
+          <div class="zts-row"><span class="zts-label">Stat Awal</span><span class="zts-val">Bahagia / Sehat / Penampilan</span></div>
+        </div>
+      </div>
+      <button class="start-btn" id="startBtn">✦ Mulai Hidup Baru ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING POPCARD (FIXED VERSION) -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-pop" id="loadingPop">
+    <div class="pop-header">
+      <div class="pop-title">MULAI HIDUP BARU</div>
+      <div class="pop-status"><span class="status-dot"></span><span id="popStatusText">Menyiapkan dunia...</span></div>
+    </div>
+    <div class="pop-body">
+      <div class="spinner"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">0%</div>
+      </div>
+    </div>
+    <div class="pop-footer">
+      <div class="tips-label">Tips Permainan</div>
+      <div class="tips-text" id="tipsText">Memuat tips...</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const NEGARA = {
+  jerman:{name:'Jerman',flag:'🇩🇪',flagUrl:'https://flagcdn.com/w80/de.png',eras:[{id:'rev',name:'Revolusi Industri',year:'1900-an',nuance:'Industri / Kota Tua',desc:['Jerman bangkit sebagai kekuatan industri Eropa.','Suasana kota dipenuhi pabrik & kereta uap.'],bg:'https://picsum.photos/seed/germany1900/800/1200'},{id:'pasca',name:'Pasca-Perang',year:'2000-an',nuance:'Industri / Kota Modern',desc:['Jerman modern: ekonomi kuat, dinamika sosial stabil.','Kota Berlin & Munich jadi pusat inovasi.'],bg:'https://picsum.photos/seed/germany2000/800/1200'}],kota:['Berlin','Munich','Hamburg','Frankfurt','Cologne']},
+  indonesia:{name:'Indonesia',flag:'🇮🇩',flagUrl:'https://flagcdn.com/w80/id.png',eras:[{id:'kemerdekaan',name:'Era Kemerdekaan',year:'1945-an',nuance:'Perjuangan / Desa',desc:['Indonesia baru merdeka, semangat perjuangan tinggi.','Kehidupan sederhana di desa & kota kecil.'],bg:'https://picsum.photos/seed/indo1945/800/1200'},{id:'reformasi',name:'Era Reformasi',year:'2000-an',nuance:'Kota / Digital',desc:['Indonesia demokratis, ekonomi berkembang pesat.','Jakarta & Surabaya jadi pusat bisnis.'],bg:'https://picsum.photos/seed/indo2000/800/1200'}],kota:['Jakarta','Surabaya','Bandung','Medan','Makassar']},
+  jepang:{name:'Jepang',flag:'🇯🇵',flagUrl:'https://flagcdn.com/w80/jp.png',eras:[{id:'edo',name:'Era Edo',year:'1800-an',nuance:'Tradisional / Samurai',desc:['Jepang feodal dengan budaya samurai yang kuat.','Kota Kyoto & Edo penuh dengan tradisi.'],bg:'https://picsum.photos/seed/japan1800/800/1200'},{id:'modern',name:'Era Modern',year:'2000-an',nuance:'Teknologi / Kota Neon',desc:['Jepang negara teknologi tinggi, budaya pop global.','Tokyo & Osaka pusat inovasi dunia.'],bg:'https://picsum.photos/seed/japan2000/800/1200'}],kota:['Tokyo','Osaka','Kyoto','Yokohama','Nagoya']},
+  usa:{name:'Amerika Serikat',flag:'🇺🇸',flagUrl:'https://flagcdn.com/w80/us.png',eras:[{id:'greatdep',name:'Great Depression',year:'1930-an',nuance:'Kota / Krisis',desc:['Amerika dalam krisis ekonomi terbesar.','New York penuh pengangguran & harapan.'],bg:'https://picsum.photos/seed/usa1930/800/1200'},{id:'digital',name:'Era Digital',year:'2000-an',nuance:'Teknologi / Kota Besar',desc:['Amerika pusat teknologi & hiburan dunia.','Silicon Valley & Hollywood jadi impian.'],bg:'https://picsum.photos/seed/usa2000/800/1200'}],kota:['New York','Los Angeles','Chicago','Houston','San Francisco']}
+};
+
+const PERSONALITIES = [
+  {id:'pemalu',name:'Pemalu',efek:'Sulit bergaul awal, tapi loyal tinggi'},
+  {id:'percaya_diri',name:'Percaya Diri',efek:'+Charm, lebih mudah dapat relasi'},
+  {id:'kutu_buku',name:'Kutu Buku',efek:'+Kecerdasan awal, -Kebugaran'},
+  {id:'atletis',name:'Atletis',efek:'+Kebugaran awal, suka olahraga'},
+  {id:'penasaran',name:'Penasaran',efek:'Lebih sering dapat event unik'},
+  {id:'dermawan',name:'Dermawan',efek:'Karma naik lebih cepat'},
+  {id:'ambisius',name:'Ambisius',efek:'Karir naik lebih cepat, stres lebih tinggi'},
+  {id:'santai',name:'Santai',efek:'Stres rendah, tapi karir lambat'},
+];
+
+const AVATAR_SEEDS_PRIA = ['man1','man2','man3','man4','man5','man6'];
+const AVATAR_SEEDS_WANITA = ['woman1','woman2','woman3','woman4','woman5','woman6'];
+const NAME_POOL_PRIA = ['Mahmud','Budi','Andi','Rizky','Dimas','Fajar','Galih','Hendra','Irfan','Joko','Arif','Bayu'];
+const NAME_POOL_WANITA = ['Sari','Dewi','Ani','Rina','Maya','Putri','Lestari','Wulan','Yuni','Zahra','Citra','Dinda'];
+const NAME_POOL_FAMILY = ['Kiriz','Wijaya','Pratama','Saputra','Hidayat','Nugroho','Susanto','Kusuma','Ramadhan','Permana'];
+
+const TIPS = [
+  'Setiap keputusan yang kamu buat akan membentuk karaktermu.',
+  'Karma & reputasi menentukan tier penampilanmu — tapi itu rahasia.',
+  'Bangun relasi sejak dini, mereka akan membantumu di masa sulit.',
+  'Keseimbangan antara kerja & istirahat adalah kunci kebahagiaan.',
+  'Personality yang kamu pilih akan mempengaruhi event yang muncul.',
+  'Jangan lupa cek log secara berkala untuk melihat jejak hidupmu.',
+  'Saldo bukan segalanya — kebahagiaan sering datang dari hal sederhana.',
+  'Setiap era punya peluang dan tantangannya sendiri.',
+  'Investasi pada kecerdasan selalu memberi hasil jangka panjang.',
+  'Hidup ini milikmu. Jalani dengan cara yang kamu pilih.',
+  'Terkadang kegagalan adalah awal dari sesuatu yang lebih besar.',
+  'Jaga kesehatanmu — tanpa itu, segalanya jadi lebih sulit.',
+];
+
+const STATUS_MESSAGES = [
+  { at: 0,   text: 'Menyiapkan dunia...' },
+  { at: 20,  text: 'Membangun kota...' },
+  { at: 40,  text: 'Menata kehidupan...' },
+  { at: 60,  text: 'Menghubungkan relasi...' },
+  { at: 80,  text: 'Hampir siap...' },
+  { at: 95,  text: 'Memasuki dunia baru...' },
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = { step:1, negara:'jerman', era:'pasca', kota:'', gender:'Pria', nama:'', usia:18, personalities:[], avatarSeed:'' };
+let isLoading = false;
+
+/* ============================================================
+   BACKGROUND CROSSFADE
+   ============================================================ */
+const bgA = document.getElementById('bgA'), bgB = document.getElementById('bgB');
+let bgActive = 'A', bgPendingJob = null, bgLoadCounter = 0;
+function setBg(url, fallbackColor) {
+  if (bgPendingJob) { bgPendingJob.cancelled = true; bgPendingJob = null; }
+  ++bgLoadCounter;
+  const target = bgActive === 'A' ? bgB : bgA;
+  const current = bgActive === 'A' ? bgA : bgB;
+  target.style.backgroundColor = fallbackColor || 'var(--bg-fallback)';
+  target.style.backgroundImage = 'none';
+  const job = { cancelled: false };
+  bgPendingJob = job;
+  const img = new Image();
+  img.onload = () => { if (job.cancelled) return; target.style.backgroundImage = `url('${url}')`; target.style.opacity = '1'; current.style.opacity = '0'; bgActive = bgActive === 'A' ? 'B' : 'A'; bgPendingJob = null; };
+  img.onerror = () => { if (job.cancelled) return; target.style.opacity = '1'; current.style.opacity = '0'; bgActive = bgActive === 'A' ? 'B' : 'A'; bgPendingJob = null; };
+  img.src = url;
+}
+const bgPreviewImg = document.getElementById('bgPreviewImg'), bgLoading = document.getElementById('bgLoading');
+let previewPending = null, previewCounter = 0;
+function setPreview(url) {
+  if (previewPending) { previewPending.cancelled = true; previewPending = null; }
+  const job = { cancelled: false }; previewPending = job;
+  bgPreviewImg.classList.remove('show'); bgLoading.style.display = 'flex';
+  const img = new Image();
+  img.onload = () => { if (job.cancelled) return; bgPreviewImg.style.backgroundImage = `url('${url}')`; bgPreviewImg.classList.add('show'); bgLoading.style.display = 'none'; previewPending = null; };
+  img.onerror = () => { if (job.cancelled) return; bgLoading.textContent = 'Gagal memuat'; previewPending = null; };
+  img.src = url;
+}
+function showDesc(lines) {
+  const l1 = document.getElementById('descLine1'), l2 = document.getElementById('descLine2');
+  l1.classList.remove('show'); l2.classList.remove('show');
+  setTimeout(() => { l1.textContent = lines[0] || ''; l1.classList.add('show'); }, 80);
+  setTimeout(() => { l2.textContent = lines[1] || ''; l2.classList.add('show'); }, 280);
+}
+
+/* ============================================================
+   AVATAR OTOMATIS
+   ============================================================ */
+function randomizeAvatarByGender() {
+  const pool = state.gender === 'Pria' ? AVATAR_SEEDS_PRIA : AVATAR_SEEDS_WANITA;
+  state.avatarSeed = pool[Math.floor(Math.random() * pool.length)];
+  const url = `https://picsum.photos/seed/${state.avatarSeed}/400/300`;
+  document.getElementById('avatarImg').style.backgroundImage = `url('${url}')`;
+  document.getElementById('avatarLabel').textContent = `Tampilan awal (${state.gender}) — acak oleh sistem`;
+}
+
+/* ============================================================
+   RENDER STEP 1
+   ============================================================ */
+function renderNegaraDropdown() {
+  const dd = document.getElementById('negaraDropdown');
+  dd.innerHTML = Object.entries(NEGARA).map(([k,v]) => `<div class="select-option ${k===state.negara?'active':''}" data-k="${k}"><div class="flag-thumb" style="background-image:url('${v.flagUrl}')"></div><span>${v.flag} ${v.name}</span></div>`).join('');
+  dd.querySelectorAll('.select-option').forEach(o => {
+    o.addEventListener('click', () => {
+      state.negara = o.dataset.k;
+      const n = NEGARA[state.negara];
+      document.getElementById('negaraLabel').innerHTML = `${n.flag} ${n.name}`;
+      dd.classList.remove('open'); document.getElementById('negaraBtn').classList.remove('open');
+      state.era = n.eras[0].id; state.kota = '';
+      document.getElementById('kotaLabel').textContent = 'Pilih Kota...';
+      renderEraList(); updateBgFromEra();
+    });
+  });
+}
+function renderEraList() {
+  const n = NEGARA[state.negara];
+  const list = document.getElementById('eraList');
+  list.innerHTML = n.eras.map(e => `<div class="era-item ${e.id===state.era?'active':''}" data-e="${e.id}"><div><div class="era-item-name">${e.name}</div><div class="era-item-year">${e.year}</div></div></div>`).join('');
+  list.querySelectorAll('.era-item').forEach(it => {
+    it.addEventListener('click', () => { state.era = it.dataset.e; renderEraList(); updateBgFromEra(); });
+  });
+  document.getElementById('badgeText').textContent = `${n.name} · Era Aktif`;
+}
+function updateBgFromEra() {
+  const n = NEGARA[state.negara];
+  const era = n.eras.find(e=>e.id===state.era);
+  if (!era) return;
+  document.getElementById('bgNuance').textContent = `Nuansa: ${era.nuance}`;
+  setPreview(era.bg); setBg(era.bg, '#1a0f2e'); showDesc(era.desc);
+}
+
+/* ============================================================
+   RENDER STEP 2
+   ============================================================ */
+function renderKotaDropdown() {
+  const n = NEGARA[state.negara];
+  const dd = document.getElementById('kotaDropdown');
+  dd.innerHTML = n.kota.map(k => `<div class="select-option ${k===state.kota?'active':''}" data-k="${k}"><span>📍 ${k}</span></div>`).join('');
+  dd.querySelectorAll('.select-option').forEach(o => {
+    o.addEventListener('click', () => { state.kota = o.dataset.k; document.getElementById('kotaLabel').textContent = state.kota; dd.classList.remove('open'); document.getElementById('kotaBtn').classList.remove('open'); });
+  });
+}
+function renderPersonalityGrid() {
+  const grid = document.getElementById('personalityGrid');
+  grid.innerHTML = PERSONALITIES.map(p => `<div class="personality-chip ${state.personalities.includes(p.id)?'active':''}" data-p="${p.id}"><span class="check">${state.personalities.includes(p.id)?'✓':''}</span><span>${p.name}</span></div>`).join('');
+  grid.querySelectorAll('.personality-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const pid = c.dataset.p;
+      if (state.personalities.includes(pid)) state.personalities = state.personalities.filter(x=>x!==pid);
+      else { if (state.personalities.length >= 2) { toast('Maksimal 2 personality'); return; } state.personalities.push(pid); }
+      renderPersonalityGrid(); updateEfekPersonality();
+    });
+  });
+}
+function updateEfekPersonality() {
+  const box = document.getElementById('efekPersonality'), list = document.getElementById('efekPersonalityList');
+  if (state.personalities.length === 0) { box.classList.remove('show'); return; }
+  list.innerHTML = state.personalities.map(pid => { const p = PERSONALITIES.find(x=>x.id===pid); return `<div class="efek-personality-item">${p.name}: ${p.efek}</div>`; }).join('');
+  box.classList.add('show');
+}
+function randomizeName() {
+  const pool = state.gender === 'Pria' ? NAME_POOL_PRIA : NAME_POOL_WANITA;
+  const first = pool[Math.floor(Math.random()*pool.length)];
+  const last = NAME_POOL_FAMILY[Math.floor(Math.random()*NAME_POOL_FAMILY.length)];
+  state.nama = `${first} ${last}`;
+  document.getElementById('namaInput').value = state.nama;
+}
+
+/* ============================================================
+   RENDER STEP 3
+   ============================================================ */
+function renderSummary() {
+  const n = NEGARA[state.negara];
+  const era = n.eras.find(e=>e.id===state.era);
+  const personalityNames = state.personalities.map(pid=>PERSONALITIES.find(x=>x.id===pid).name).join(', ') || '-';
+  document.getElementById('sumNama').textContent = state.nama || '(belum diisi)';
+  document.getElementById('sumGender').textContent = state.gender;
+  document.getElementById('sumUsia').textContent = state.usia + ' Tahun';
+  document.getElementById('sumEra').textContent = era.year;
+  document.getElementById('sumNegara').textContent = n.name;
+  document.getElementById('sumLokasi').textContent = `${state.kota || '?'}, ${n.name}`;
+  document.getElementById('sumPersonality').textContent = personalityNames;
+  const now = new Date();
+  document.getElementById('sumTgl').textContent = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  document.getElementById('sumAvatar').style.backgroundImage = `url('https://picsum.photos/seed/${state.avatarSeed}/600/400')`;
+}
+
+/* ============================================================
+   STEP NAVIGATION
+   ============================================================ */
+const TITLES = ['Dunia & Era', 'Identitas & Usia', 'Ringkasan Karakter'];
+function goToStep(n) {
+  if (n < 1 || n > 3 || n === state.step) return;
+  const prev = document.getElementById('step'+state.step);
+  const next = document.getElementById('step'+n);
+  const goingForward = n > state.step;
+  next.classList.remove('active','exit-left','exit-right','enter-left','enter-right');
+  next.classList.add(goingForward ? 'enter-right' : 'enter-left');
+  requestAnimationFrame(() => {
+    next.classList.add('active');
+    void next.offsetWidth;
+    next.classList.remove('enter-left','enter-right');
+  });
+  prev.classList.remove('active');
+  prev.classList.add(goingForward ? 'exit-left' : 'exit-right');
+  setTimeout(() => prev.classList.remove('exit-left','exit-right'), 420);
+  state.step = n;
+  document.getElementById('topTitle').textContent = TITLES[n-1];
+  document.getElementById('backBtn').disabled = (n === 1);
+  if (n === 2) {
+    document.getElementById('step2Badge').textContent = `${NEGARA[state.negara].eras.find(e=>e.id===state.era).year} · ${NEGARA[state.negara].name}`;
+    renderKotaDropdown(); renderPersonalityGrid();
+    if (!state.avatarSeed) randomizeAvatarByGender();
+    else document.getElementById('avatarImg').style.backgroundImage = `url('https://picsum.photos/seed/${state.avatarSeed}/400/300')`;
+  }
+  if (n === 3) renderSummary();
+}
+document.getElementById('backBtn').addEventListener('click', () => { if (state.step > 1) goToStep(state.step - 1); });
+document.getElementById('next1').addEventListener('click', () => goToStep(2));
+document.getElementById('next2').addEventListener('click', () => {
+  if (!state.nama.trim()) { toast('Isi nama terlebih dahulu'); return; }
+  if (!state.kota) { toast('Pilih kota terlebih dahulu'); return; }
+  goToStep(3);
+});
+
+/* ============================================================
+   EVENT HANDLERS
+   ============================================================ */
+const negaraBtn = document.getElementById('negaraBtn'), negaraDropdown = document.getElementById('negaraDropdown');
+negaraBtn.addEventListener('click', () => { const open = negaraDropdown.classList.toggle('open'); negaraBtn.classList.toggle('open', open); });
+const kotaBtn = document.getElementById('kotaBtn'), kotaDropdown = document.getElementById('kotaDropdown');
+kotaBtn.addEventListener('click', () => { const open = kotaDropdown.classList.toggle('open'); kotaBtn.classList.toggle('open', open); });
+document.querySelectorAll('#genderToggle .gender-opt').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#genderToggle .gender-opt').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); state.gender = b.dataset.g;
+    randomizeAvatarByGender();
+  });
+});
+document.querySelectorAll('#ageRow .age-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#ageRow .age-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); state.usia = parseInt(b.dataset.age);
+    document.getElementById('usiaInput').value = state.usia;
+  });
+});
+document.getElementById('usiaInput').addEventListener('input', e => {
+  state.usia = parseInt(e.target.value) || 0;
+  document.querySelectorAll('#ageRow .age-btn').forEach(x=>x.classList.toggle('active', parseInt(x.dataset.age) === state.usia));
+});
+document.getElementById('namaInput').addEventListener('input', e => { state.nama = e.target.value; });
+document.getElementById('randNameBtn').addEventListener('click', randomizeName);
+
+/* ============================================================
+   DETEKSI prefers-reduced-motion
+   ============================================================ */
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   LOADING POPCARD — VERSI FIXED (SIMPLE & RELIABLE)
+   ============================================================ */
+const startBtn = document.getElementById('startBtn');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingPop = document.getElementById('loadingPop');
+const progressFill = document.getElementById('progressFill');
+const progressTextEl = document.getElementById('progressText');
+const popStatusText = document.getElementById('popStatusText');
+const tipsText = document.getElementById('tipsText');
+
+startBtn.addEventListener('click', () => {
+  // Validasi
+  if (!state.nama.trim()) { toast('Isi nama terlebih dahulu'); return; }
+  if (!state.kota) { toast('Pilih kota terlebih dahulu'); return; }
+  // Kunci klik ganda
+  if (isLoading) return;
+  isLoading = true;
+  startBtn.classList.add('locked');
+
+  // Simpan data karakter
+  const saveData = {
+    nama: state.nama, gender: state.gender, usia: state.usia,
+    negara: NEGARA[state.negara].name,
+    era: NEGARA[state.negara].eras.find(e=>e.id===state.era).year,
+    kota: state.kota, personalities: state.personalities,
+    avatarSeed: state.avatarSeed,
+    tgl: { d: new Date().getDate(), m: new Date().getMonth()+1, y: new Date().getFullYear() },
+    wallpaper: NEGARA[state.negara].eras.find(e=>e.id===state.era).bg,
+  };
+  try { localStorage.setItem('pixlife_character', JSON.stringify(saveData)); } catch(e) {}
+  try { sessionStorage.setItem('pixlife_entering', '1'); } catch(e) {}
+
+  // Reset state popcard
+  loadingPop.classList.remove('visible','exiting');
+  progressFill.style.width = '0%';
+  progressTextEl.textContent = '0%';
+  popStatusText.textContent = 'Menyiapkan dunia...';
+  tipsText.textContent = TIPS[0];
+  tipsText.classList.remove('fade-out');
+
+  // Tampilkan overlay (flex center)
+  loadingOverlay.classList.add('show');
+
+  // Force reflow agar state awal (scale 0.3, opacity 0) ter-apply
+  void loadingPop.offsetWidth;
+
+  // Animasi masuk: scale 0.3 → 1, opacity 0 → 1
+  requestAnimationFrame(() => {
+    loadingPop.classList.add('visible');
+  });
+
+  // Mulai loading sequence setelah animasi masuk selesai
+  const animDelay = prefersReducedMotion ? 100 : 750;
+  setTimeout(() => {
+    startLoadingSequence(10000);
+  }, animDelay);
+});
+
+function startLoadingSequence(duration) {
+  const startTime = performance.now();
+  let currentTipIndex = 0;
+  let tipTimeout = null;
+  let animFrameId = null;
+  let finished = false;
+
+  // Tampilkan tips pertama
+  tipsText.textContent = TIPS[0];
+
+  // Fungsi ganti tips
+  function scheduleNextTip() {
+    const delay = 2000 + Math.random() * 500; // 2 - 2.5 detik
+    tipTimeout = setTimeout(() => {
+      if (finished) return;
+      tipsText.classList.add('fade-out');
+      setTimeout(() => {
+        if (finished) return;
+        currentTipIndex = (currentTipIndex + 1) % TIPS.length;
+        tipsText.textContent = TIPS[currentTipIndex];
+        tipsText.classList.remove('fade-out');
+        scheduleNextTip();
+      }, 350);
+    }, delay);
+  }
+  scheduleNextTip();
+
+  // Animasi progress
+  function updateProgress(now) {
+    if (finished) return;
+    const elapsed = now - startTime;
+    const rawProgress = Math.min(elapsed / duration, 1);
+    // Easing cubic ease-out
+    const easedProgress = 1 - Math.pow(1 - rawProgress, 3);
+    const currentProgress = easedProgress * 100;
+
+    progressFill.style.width = currentProgress + '%';
+    progressTextEl.textContent = Math.floor(currentProgress) + '%';
+
+    // Update status message
+    for (let i = STATUS_MESSAGES.length - 1; i >= 0; i--) {
+      if (currentProgress >= STATUS_MESSAGES[i].at) {
+        popStatusText.textContent = STATUS_MESSAGES[i].text;
+        break;
+      }
+    }
+
+    if (rawProgress < 1) {
+      animFrameId = requestAnimationFrame(updateProgress);
+    } else {
+      // Selesai — pastikan 100%
+      finished = true;
+      progressFill.style.width = '100%';
+      progressTextEl.textContent = '100%';
+      popStatusText.textContent = 'Selamat datang!';
+      clearTimeout(tipTimeout);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      // Delay singkat lalu exit & redirect
+      const exitDelay = prefersReducedMotion ? 200 : 600;
+      setTimeout(() => finishLoading(), exitDelay);
+    }
+  }
+  animFrameId = requestAnimationFrame(updateProgress);
+
+  // SAFETY NET: Jika karena suatu alasan animasi macet, tetap redirect setelah 12 detik
+  setTimeout(() => {
+    if (!finished) {
+      finished = true;
+      clearTimeout(tipTimeout);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      progressFill.style.width = '100%';
+      progressTextEl.textContent = '100%';
+      popStatusText.textContent = 'Selamat datang!';
+      finishLoading();
+    }
+  }, duration + 2000);
+}
+
+function finishLoading() {
+  // Exit animation
+  loadingPop.classList.add('exiting');
+  const exitDuration = prefersReducedMotion ? 150 : 400;
+
+  setTimeout(() => {
+    loadingOverlay.classList.remove('show');
+    loadingPop.classList.remove('visible','exiting');
+    progressFill.style.width = '0%';
+    progressTextEl.textContent = '0%';
+    startBtn.classList.remove('locked');
+    isLoading = false;
+
+    // Redirect ke main.html
+    try {
+      window.location.href = 'main.html';
+    } catch(e) {
+      // Fallback jika redirect gagal
+      window.location.replace('main.html');
+    }
+  }, exitDuration);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderNegaraDropdown();
+renderEraList();
+updateBgFromEra();
+</script>
+</body>
+</html>
+
+
+              <script>
+                              // Jika animasi macet, tetap redirect setelah 12 detik
+setTimeout(() => {
+  if (!finished) {
+    finished = true;
+    // ... cleanup ...
+    finishLoading();
+  }
+}, duration + 2000);
+
+try {
+  window.location.href = 'main.html';
+} catch(e) {
+  window.location.replace('main.html');
+}
+
+if (isLoading) return;  // Cegah klik kedua
+isLoading = true;
+startBtn.classList.add('locked');  // Visual feedback
+
+// Di finishLoading():
+isLoading = false;
+startBtn.classList.remove('locked');
+
+
+              </script>
+                        </body>
+                        </html>
+                    
