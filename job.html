@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PixLife — Job</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --wallpaper: url('https://picsum.photos/seed/autumnwood/900/1600');
+    --wall-overlay: rgba(10,6,18,0.30);
+    --header-text:#f5f0e8; --header-subtext:#d8cbb8;
+    --card-bg:rgba(255,255,255,0.07); --card-border:rgba(255,255,255,0.16);
+    --accent-gold:#e8c39a; --accent-rose:#e0917f; --saldo-color:#34d399;
+    --text-on-wall:#fff; --text-on-wall-dim:rgba(255,255,255,0.78);
+    --panel-shadow:0 10px 30px rgba(0,0,0,0.45);
+    --flag-bg:linear-gradient(135deg,#c0392b,#e74c3c);
+  }
+  html,body { height:100%; width:100%; overflow:hidden; position:fixed; font-family:'Inter',sans-serif; background:#0a0612; display:flex; justify-content:center; align-items:center; touch-action:none; }
+  .phone-frame { width:100vw; height:100vh; max-width:480px; overflow:hidden; position:relative; display:flex; flex-direction:column; box-shadow:0 0 60px rgba(0,0,0,0.6); background:#1a0f2e; }
+  @media (min-width:481px){ .phone-frame{ height:95vh; max-height:900px; border-radius:32px; } }
+
+  .wallpaper-layer { position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; background-repeat:no-repeat; transition:opacity 0.6s ease; background-color:#1a0f2e; }
+  #wallA{opacity:1} #wallB{opacity:0}
+  .wallpaper-overlay { position:absolute; inset:0; z-index:1; background:var(--wall-overlay); pointer-events:none; }
+
+  /* ===== HEADER ===== */
+  .header-section { position:relative; z-index:5; background:linear-gradient(135deg,#2d1b4e 0%,#4a2c6e 45%,#6b3a7d 75%,#8b4a6b 100%); padding:10px 12px; flex-shrink:0; box-shadow:0 4px 20px rgba(0,0,0,0.4); border-bottom:1px solid rgba(232,195,154,0.35); }
+  .header-content { display:flex; flex-direction:column; gap:8px; }
+  .box-1 { display:grid; grid-template-columns:64px 1fr; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+  .box1-foto { grid-row:1/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; border-right:1px solid var(--card-border); background:rgba(0,0,0,0.18); }
+  .foto-container { width:44px; height:44px; border-radius:10px; overflow:hidden; background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.3); position:relative; }
+  .foto-container img{width:100%;height:100%;object-fit:cover}
+  .foto-container .foto-alt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--header-text);font-weight:600}
+  .tier-chip { font-size:8px; font-weight:800; color:#2d1b0e; background:linear-gradient(135deg,var(--accent-gold),#c99a6b); padding:2px 8px; border-radius:8px; letter-spacing:0.5px; box-shadow:0 2px 6px rgba(0,0,0,0.3); }
+  .box1-info-grid { display:grid; grid-template-columns:1.8fr 0.7fr 1.1fr; border-bottom:1px solid var(--card-border); }
+  .info-cell-header { font-size:7px; font-weight:700; color:var(--header-subtext); text-transform:uppercase; letter-spacing:0.6px; padding:5px 8px 2px; border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.12); }
+  .info-cell-value { font-family:'Playfair Display',serif; font-size:12px; font-weight:700; color:var(--header-text); padding:4px 8px 6px; line-height:1.2; display:flex; align-items:center; }
+  .info-cell-value.nama-val{font-size:13px;font-weight:900}
+  .info-cell-value.small-val{font-size:11px;font-family:'Inter',sans-serif;font-weight:600}
+  .info-cell-header:not(:last-child),.info-cell-value:not(:last-child){border-right:1px solid var(--card-border)}
+  .box1-dikenal{padding:6px 10px 8px;display:flex;align-items:center;gap:8px}
+  .dikenal-label{font-size:7px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .dikenal-value{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;color:var(--header-text);font-style:italic}
+  .box-2 { display:grid; grid-template-columns:44px 1fr 1.5fr; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+  .box2-cell{display:flex;align-items:center;padding:8px 10px}
+  .box2-cell:not(:last-child){border-right:1px solid var(--card-border)}
+  .box2-flag{justify-content:center;padding:6px 8px;background:rgba(0,0,0,0.15)}
+  .flag-box{width:32px;height:22px;border-radius:5px;overflow:hidden;background:var(--flag-bg);border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+  .flag-box img{width:100%;height:100%;object-fit:cover}
+  .flag-box .flag-alt{font-size:10px}
+  .box2-kota{gap:8px}
+  .kota-icon{width:26px;height:26px;background:rgba(232,195,154,0.22);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .kota-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .kota-label{font-size:6px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .kota-value{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;color:var(--header-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .box2-saldo{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+  .saldo-label{font-size:6px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .saldo-value{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--saldo-color);text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+
+  /* ===== NAV BAR ===== */
+  .nav-bar { display:flex; align-items:center; position:relative; z-index:5; background:linear-gradient(90deg,#3d2817 0%,#5a3d2b 50%,#3d2817 100%); height:40px; padding:0 4px; flex-shrink:0; box-shadow:0 2px 12px rgba(0,0,0,0.4); }
+  .back-btn { width:32px; height:32px; background:linear-gradient(135deg,#e0917f,#b85d4d); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:bold; border-radius:8px; box-shadow:0 3px 8px rgba(0,0,0,0.4); flex-shrink:0; text-decoration:none; }
+  .back-btn:active{transform:scale(0.92)}
+  .menu-title { flex:1; text-align:center; font-family:'Playfair Display',serif; font-size:16px; font-weight:700; color:#fff; letter-spacing:5px; text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,0.5); }
+  .nav-spacer{width:32px;flex-shrink:0}
+
+  /* ===== JOB GRID ===== */
+  .job-area { position:relative; z-index:5; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 12px 18px; }
+  .job-area::-webkit-scrollbar{width:3px} .job-area::-webkit-scrollbar-thumb{background:rgba(232,195,154,0.5);border-radius:3px}
+  .job-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  /* Job card = link langsung */
+  .job-card {
+    background:linear-gradient(135deg, rgba(20,12,30,0.62), rgba(20,12,30,0.42));
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border:1.5px solid var(--card-border);
+    border-radius:16px;
+    padding:16px 12px;
+    text-decoration:none;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    box-shadow:var(--panel-shadow);
+    position:relative; overflow:hidden;
+    transition:transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    opacity:0; transform:translateY(14px);
+  }
+  .job-card.in { opacity:1; transform:translateY(0); }
+  .job-card:hover { border-color:var(--accent-gold); transform:translateY(-3px); box-shadow:0 14px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(232,195,154,0.3); }
+  .job-card:active { transform:scale(0.96); }
+
+  .job-card .icon-square { width:56px; height:56px; background:var(--card-bg); border:2px solid rgba(255,255,255,0.28); border-radius:14px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; box-shadow:0 6px 16px rgba(0,0,0,0.5); }
+  .job-card .icon-square img { width:100%; height:100%; object-fit:cover; }
+  .job-card .icon-square .icon-emoji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .job-name { font-family:'Playfair Display',serif; font-size:13px; font-weight:700; color:var(--text-on-wall); text-align:center; letter-spacing:0.3px; line-height:1.2; }
+  .job-sub { font-size:9px; font-weight:700; color:var(--accent-gold); text-transform:uppercase; letter-spacing:0.8px; text-align:center; }
+  .job-badge { position:absolute; top:8px; right:8px; font-size:8px; font-weight:800; padding:2px 7px; border-radius:8px; letter-spacing:0.5px; }
+  .badge-on { background:rgba(34,197,94,0.22); color:#4ade80; border:1px solid rgba(34,197,94,0.45); }
+  .badge-off { background:rgba(107,114,128,0.22); color:#9ca3af; border:1px solid rgba(107,114,128,0.4); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.15s !important; }
+    .job-card { opacity:1 !important; transform:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phoneFrame">
+  <div class="wallpaper-layer" id="wallA"></div>
+  <div class="wallpaper-layer" id="wallB"></div>
+  <div class="wallpaper-overlay"></div>
+
+  <!-- HEADER -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="box-1">
+        <div class="box1-foto">
+          <div class="foto-container">
+            <img id="headerFotoImg" src="" alt="Foto Karakter">
+            <span class="foto-alt">Foto</span>
+          </div>
+          <span class="tier-chip" id="tierChip">T2</span>
+        </div>
+        <div class="box1-info-grid">
+          <div class="info-cell-header">Nama</div>
+          <div class="info-cell-header">Usia</div>
+          <div class="info-cell-header">Tanggal</div>
+          <div class="info-cell-value nama-val" id="namaValue">Mahmud Alaba Kiriz</div>
+          <div class="info-cell-value" id="usiaValue">26</div>
+          <div class="info-cell-value small-val" id="tglValue">26/12/2027</div>
+        </div>
+        <div class="box1-dikenal">
+          <span class="dikenal-label">Status:</span>
+          <span class="dikenal-value" id="pekerjaanValue">Pemberantas Korupsi</span>
+        </div>
+      </div>
+      <div class="box-2">
+        <div class="box2-cell box2-flag">
+          <div class="flag-box" id="flagBox">
+            <img id="headerFlagImg" src="" alt="Bendera Negara">
+            <span class="flag-alt">🏳️</span>
+          </div>
+        </div>
+        <div class="box2-cell box2-kota">
+          <div class="kota-icon">📍</div>
+          <div class="kota-info"><span class="kota-label">Kota</span><span class="kota-value" id="kotaValue">Jakarta</span></div>
+        </div>
+        <div class="box2-cell box2-saldo">
+          <span class="saldo-label">Saldo</span>
+          <span class="saldo-value" id="saldoValue">50.000.000 pix</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <a href="main.html" class="back-btn" title="Kembali">◀</a>
+    <div class="menu-title">Job</div>
+    <div class="nav-spacer"></div>
+  </div>
+
+  <!-- JOB GRID -->
+  <div class="job-area">
+    <div class="job-grid" id="jobGrid"></div>
+  </div>
+</div>
+
+<script>
+/* ===== STATE ===== */
+function merge(){
+  let c={}, m={};
+  try{ c=JSON.parse(localStorage.getItem('pixlife_character')||'{}'); }catch(e){}
+  try{ m=JSON.parse(localStorage.getItem('pixlife_main')||'{}'); }catch(e){}
+  return Object.assign({
+    nama:'Mahmud Alaba Kiriz', gender:'Pria', usia:26,
+    negara:'Indonesia', kota:'Jakarta', tier:2,
+    pekerjaan:'Pemberantas Korupsi', saldo:50000000,
+    tgl:{d:26,m:12,y:2027},
+    foto:'', bendera:'', avatarSeed:'man1',
+    wallpaper:'https://picsum.photos/seed/autumnwood/900/1600',
+  }, c, m);
+}
+let S = merge();
+
+function fmtNum(n){return n.toLocaleString('id-ID');}
+function setImg(el,src){ if(!el)return; if(src){el.src=src;el.style.display='block';} else {el.style.display='none';} }
+
+function renderHeader(){
+  document.getElementById('namaValue').textContent=S.nama;
+  document.getElementById('usiaValue').textContent=S.usia;
+  document.getElementById('tglValue').textContent=`${String(S.tgl.d).padStart(2,'0')}/${String(S.tgl.m).padStart(2,'0')}/${S.tgl.y}`;
+  document.getElementById('tierChip').textContent='T'+S.tier;
+  const hasJob = S.pekerjaan && S.pekerjaan!=='Belum Ada' && S.pekerjaan!=='Menganggur';
+  document.getElementById('pekerjaanValue').textContent = hasJob ? S.pekerjaan : 'Menganggur';
+  document.getElementById('kotaValue').textContent=S.kota;
+  document.getElementById('saldoValue').textContent=fmtNum(S.saldo)+' pix';
+  setImg(document.getElementById('headerFotoImg'), S.foto || `https://picsum.photos/seed/${S.avatarSeed}/120/120`);
+  setImg(document.getElementById('headerFlagImg'), S.bendera || '');
+}
+
+/* ===== JOB CATEGORIES — LANGSUNG KE HALAMAN ===== */
+const JOBS=[
+  {id:'work',      icon:'💼', name:'WORK',            sub:'Aktif',       href:'work.html'},
+  {id:'hunting',   icon:'🔍', name:'JOB HUNTING',     sub:'CV & Lowongan',href:'job-hunting.html'},
+  {id:'pns',       icon:'🏛️', name:'PNS',             sub:'Ujian 15 Soal',href:'pns.html'},
+  {id:'parttime',  icon:'⏰', name:'PART-TIME',       sub:'Paruh Waktu', href:'parttime.html'},
+  {id:'freelance', icon:'📁', name:'FREELANCE',       sub:'Lepas',       href:'freelance.html'},
+  {id:'highincome',icon:'👑', name:'HIGH-INCOME JOB', sub:'HIJ',         href:'hij.html'},
+  {id:'special',   icon:'⭐', name:'SPECIAL',         sub:'Rep & Skill', href:'special.html'},
+  {id:'partai',    icon:'🎤', name:'PARTAI',          sub:'Publik',      href:'partai.html'},
+];
+
+function renderJobGrid(){
+  const grid=document.getElementById('jobGrid');
+  const hasJob = S.pekerjaan && S.pekerjaan!=='Belum Ada' && S.pekerjaan!=='Menganggur';
+
+  grid.innerHTML = JOBS.map(j=>{
+    let badge='';
+    if(j.id==='work') badge = hasJob
+      ? '<span class="job-badge badge-on">AKTIF</span>'
+      : '<span class="job-badge badge-off">OFF</span>';
+
+    // Gunakan <a> agar langsung pindah halaman
+    return `<a class="job-card" href="${j.href}" data-id="${j.id}">
+      ${badge}
+      <div class="icon-square"><img src="" alt="Ikon ${j.name}" onerror="this.style.display='none';"><span class="icon-emoji">${j.icon}</span></div>
+      <div class="job-name">${j.name}</div>
+      <div class="job-sub">${j.sub}</div>
+    </a>`;
+  }).join('');
+
+  // Staggered fade-up
+  const cards=grid.querySelectorAll('.job-card');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cards.forEach((c,i)=>{
+    setTimeout(()=>c.classList.add('in'), prefersReducedMotion?0:(80+i*55));
+  });
+}
+
+/* ===== WALLPAPER ===== */
+const wallA=document.getElementById('wallA'), wallB=document.getElementById('wallB');
+let activeLayer='A';
+function setWallpaper(url){
+  const inact=activeLayer==='A'?wallB:wallA, act=activeLayer==='A'?wallA:wallB;
+  inact.style.backgroundImage=`url('${url}')`;
+  inact.style.opacity='1';
+  act.style.opacity='0';
+  activeLayer=activeLayer==='A'?'B':'A';
+}
+setWallpaper(S.wallpaper);
+
+/* ===== INIT ===== */
+renderHeader();
+renderJobGrid();
+</script>
+</body>
+</html>
