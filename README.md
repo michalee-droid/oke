@@ -1,4 +1,4 @@
-![Pria 1](assets/images/Pria 1.png)
+![Pria 1](assets/images/Pria%201.png)
 ![Pria 2](assets/images/Pria%202.png)
 ![Pria 3](assets/images/Pria%203.png)
 ![Pria 4](assets/images/Pria%204.png)
