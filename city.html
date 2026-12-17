@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PixLife — City</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --header-bg: linear-gradient(135deg, #2d1b4e 0%, #4a2c6e 45%, #6b3a7d 75%, #8b4a6b 100%);
+    --header-text: #f5f0e8;
+    --header-subtext: #d8cbb8;
+    --accent-gold: #e8c39a;
+    --accent-rose: #e0917f;
+    --saldo-color: #34d399;
+    --text-on-wall: #f5f0e8;
+    --text-on-wall-dim: rgba(245,240,232,0.7);
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.14);
+    --panel-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --flag-bg: linear-gradient(135deg, #c0392b, #e74c3c);
+    --ok: #22c55e; --warn: #fbbf24; --crit: #f87171; --info: #5b9bff;
+  }
+  html, body { height:100%; width:100%; overflow:hidden; position:fixed; font-family:'Inter',sans-serif; background:#0a0612; color:var(--text-on-wall); touch-action:none; }
+  
+  /* BACKGROUND DITAMBAHKAN DI SINI DENGAN OVERLAY GELAP AGAR TETAP READABLE */
+  .phone-frame { 
+    width:100vw; 
+    height:100vh; 
+    max-width:480px; 
+    overflow:hidden; 
+    position:relative; 
+    display:flex; 
+    flex-direction:column; 
+    box-shadow:0 0 60px rgba(0,0,0,0.6); 
+    background: linear-gradient(rgba(10, 6, 18, 0.7), rgba(10, 6, 18, 0.85)), url('https://fastly.picsum.photos/id/48/900/1600.jpg?hmac=wuBc7oV6kugDQt5Ym2lYflvpwBB2nhYtFzpFPeehkDU') no-repeat center center / cover; 
+  }
+  
+  @media (min-width:481px){ .phone-frame{ height:95vh; max-height:900px; border-radius:32px; } }
+
+  /* ===== HEADER (seirama main.html) ===== */
+  .header-section { position:relative; z-index:5; background:var(--header-bg); padding:10px 12px; flex-shrink:0; box-shadow:0 4px 20px rgba(0,0,0,0.4); border-bottom:1px solid rgba(232,195,154,0.35); }
+  .header-content { display:flex; flex-direction:column; gap:8px; }
+  .box-1 { display:grid; grid-template-columns:64px 1fr; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+  .box1-foto { grid-row:1/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px; border-right:1px solid var(--card-border); background:rgba(0,0,0,0.18); }
+  .foto-container { width:44px; height:44px; border-radius:10px; overflow:hidden; background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.3); position:relative; }
+  .foto-container img{width:100%;height:100%;object-fit:cover}
+  .foto-container .foto-alt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--header-text);font-weight:600}
+  .tier-chip { font-size:8px; font-weight:800; color:#2d1b0e; background:linear-gradient(135deg,var(--accent-gold),#c99a6b); padding:2px 8px; border-radius:8px; letter-spacing:0.5px; box-shadow:0 2px 6px rgba(0,0,0,0.3); }
+  .box1-info-grid { display:grid; grid-template-columns:1.8fr 0.7fr 1.1fr; border-bottom:1px solid var(--card-border); }
+  .info-cell-header { font-size:7px; font-weight:700; color:var(--header-subtext); text-transform:uppercase; letter-spacing:0.6px; padding:5px 8px 2px; border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.12); }
+  .info-cell-value { font-family:'Playfair Display',serif; font-size:12px; font-weight:700; color:var(--header-text); padding:4px 8px 6px; line-height:1.2; display:flex; align-items:center; }
+  .info-cell-value.nama-val{font-size:13px;font-weight:900}
+  .info-cell-value.small-val{font-size:11px;font-family:'Inter',sans-serif;font-weight:600}
+  .info-cell-header:not(:last-child),.info-cell-value:not(:last-child){border-right:1px solid var(--card-border)}
+  .box1-dikenal{padding:6px 10px 8px;display:flex;align-items:center;gap:8px}
+  .dikenal-label{font-size:7px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .dikenal-value{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;color:var(--header-text);font-style:italic}
+  .box-2 { display:grid; grid-template-columns:44px 1fr 1.5fr; background:var(--card-bg); border:1.5px solid var(--card-border); border-radius:12px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+  .box2-cell{display:flex;align-items:center;padding:8px 10px}
+  .box2-cell:not(:last-child){border-right:1px solid var(--card-border)}
+  .box2-flag{justify-content:center;padding:6px 8px;background:rgba(0,0,0,0.15)}
+  .flag-box{width:32px;height:22px;border-radius:5px;overflow:hidden;background:var(--flag-bg);border:1px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+  .flag-box img{width:100%;height:100%;object-fit:cover}
+  .flag-box .flag-alt{font-size:10px}
+  .box2-kota{gap:8px}
+  .kota-icon{width:26px;height:26px;background:rgba(232,195,154,0.22);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .kota-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .kota-label{font-size:6px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .kota-value{font-family:'Playfair Display',serif;font-size:12px;font-weight:600;color:var(--header-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .box2-saldo{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+  .saldo-label{font-size:6px;font-weight:700;color:var(--header-subtext);text-transform:uppercase;letter-spacing:0.8px}
+  .saldo-value{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--saldo-color);text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+
+  /* ===== NAV BAR ===== */
+  .nav-bar { display:flex; align-items:center; position:relative; z-index:5; background:linear-gradient(90deg,#3d2817 0%,#5a3d2b 50%,#3d2817 100%); height:40px; padding:0 4px; flex-shrink:0; box-shadow:0 2px 12px rgba(0,0,0,0.4); }
+  .back-btn { width:32px; height:32px; background:linear-gradient(135deg,#e0917f,#b85d4d); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:bold; border-radius:8px; box-shadow:0 3px 8px rgba(0,0,0,0.4); flex-shrink:0; text-decoration:none; }
+  .back-btn:active{transform:scale(0.92)}
+  .menu-title { flex:1; text-align:center; font-family:'Playfair Display',serif; font-size:16px; font-weight:700; color:#fff; letter-spacing:8px; text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,0.5); }
+  .nav-spacer{width:32px;flex-shrink:0}
+
+  /* ===== MAIN SCROLL ===== */
+  .main-scroll { position:relative; z-index:5; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 12px 20px; }
+  .main-scroll::-webkit-scrollbar{width:3px} .main-scroll::-webkit-scrollbar-thumb{background:rgba(232,195,154,0.4);border-radius:3px}
+
+  /* ===== SECTION TITLES ===== */
+  .sec-title { font-family:'Playfair Display',serif; font-size:13px; font-weight:700; color:var(--accent-gold); letter-spacing:1.5px; text-transform:uppercase; text-align:center; margin:16px 0 10px; display:flex; align-items:center; gap:8px; }
+  .sec-title::before, .sec-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--accent-gold),transparent); }
+
+  /* ===== SEARCH ===== */
+  .search-box { background:linear-gradient(135deg, rgba(20,12,30,0.7), rgba(20,12,30,0.5)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1.5px solid var(--card-border); border-radius:12px; padding:10px 12px; display:flex; align-items:center; gap:8px; margin-bottom:12px; box-shadow:var(--panel-shadow); }
+  .search-box .s-icon { font-size:16px; color:var(--text-on-wall-dim); }
+  .search-box input { flex:1; background:transparent; border:none; color:var(--text-on-wall); font-family:'Inter',sans-serif; font-size:12px; font-weight:500; outline:none; }
+  .search-box input::placeholder { color:var(--text-on-wall-dim); }
+  .search-box .s-btn { width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,0.08); border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
+  .search-box .s-btn:active{transform:scale(0.92)}
+
+  /* ===== FILTER STATUS ===== */
+  .filter-status { font-size:11px; color:var(--text-on-wall-dim); margin-bottom:8px; }
+  .filter-status b { color:var(--accent-gold); font-weight:700; }
+
+  /* ===== CHIPS ===== */
+  .chip-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .chip { padding:6px 12px; background:rgba(0,0,0,0.25); border:1px solid var(--card-border); border-radius:20px; color:var(--text-on-wall); font-family:'Inter',sans-serif; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.2s ease; }
+  .chip:hover { border-color:var(--accent-gold); }
+  .chip:active { transform:scale(0.95); }
+  .chip.active { background:rgba(232,195,154,0.15); border-color:var(--accent-gold); color:var(--accent-gold); font-weight:700; }
+  .chip.sort-active { background:linear-gradient(135deg,var(--accent-gold),#c99a6b); color:#2d1b0e; border-color:transparent; font-weight:700; box-shadow:0 2px 8px rgba(232,195,154,0.4); }
+
+  /* ===== SAVED CITIES ===== */
+  .saved-box { background:linear-gradient(135deg, rgba(20,12,30,0.6), rgba(20,12,30,0.4)); backdrop-filter:blur(8px); border:1px solid var(--card-border); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .saved-row { display:flex; align-items:center; gap:8px; padding:5px 0; font-size:12px; color:var(--text-on-wall); }
+  .saved-row .s-icon { font-size:14px; width:18px; text-align:center; }
+  .saved-row .s-label { color:var(--text-on-wall-dim); min-width:100px; }
+  .saved-row .s-val { color:var(--text-on-wall); font-weight:600; }
+  .saved-link { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; background:rgba(232,195,154,0.08); border:1px dashed rgba(232,195,154,0.3); border-radius:10px; color:var(--accent-gold); font-size:12px; font-weight:700; cursor:pointer; margin-top:8px; transition:all 0.2s; }
+  .saved-link:active{transform:scale(0.98)}
+  .saved-link:hover { background:rgba(232,195,154,0.15); }
+
+  /* ===== COMPARE BOX ===== */
+  .compare-box { background:linear-gradient(135deg, rgba(91,155,255,0.08), rgba(91,155,255,0.03)); border:1px solid rgba(91,155,255,0.3); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .compare-row { display:flex; align-items:center; gap:8px; padding:5px 0; font-size:12px; color:var(--text-on-wall); }
+  .compare-row .c-icon { font-size:14px; width:18px; text-align:center; }
+  .compare-row .c-label { color:var(--text-on-wall-dim); min-width:100px; }
+  .compare-row .c-val { color:var(--info); font-weight:600; }
+  .compare-actions { display:flex; gap:8px; margin-top:10px; }
+  .compare-actions button { flex:1; padding:9px; border-radius:10px; border:none; font-family:'Inter',sans-serif; font-size:12px; font-weight:700; cursor:pointer; }
+  .compare-actions button:active{transform:scale(0.96)}
+  .btn-compare { background:linear-gradient(135deg,var(--info),#3b82f6); color:#fff; }
+  .btn-cancel { background:rgba(255,255,255,0.08); border:1px solid var(--card-border) !important; color:var(--text-on-wall); }
+
+  /* ===== COUNTER ===== */
+  .counter { text-align:center; font-size:11px; color:var(--text-on-wall-dim); margin:10px 0; font-style:italic; }
+
+  /* ===== CITY CARD ===== */
+  .city-card { background:linear-gradient(135deg, rgba(20,12,30,0.7), rgba(20,12,30,0.5)); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1.5px solid var(--card-border); border-radius:14px; padding:14px; margin-bottom:12px; position:relative; box-shadow:var(--panel-shadow); transition:border-color 0.25s; }
+  .city-card:hover { border-color:rgba(232,195,154,0.4); }
+  .city-card.current { border-color:var(--ok); }
+  .city-card-header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px; }
+  .city-name { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:var(--header-text); letter-spacing:0.5px; }
+  .city-badges { display:flex; gap:4px; flex-shrink:0; }
+  .city-badge-icon { font-size:14px; cursor:pointer; }
+  .city-badge-icon.fav { color:var(--accent-gold); }
+  .city-badge-icon.compare { color:var(--info); }
+  .city-badge-icon.target { color:var(--info); }
+  .city-current-label { display:inline-block; font-size:11px; font-weight:700; color:var(--saldo-color); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px; }
+  .city-region { font-size:12px; color:var(--header-subtext); margin-bottom:6px; }
+  .city-pop { font-size:11px; color:var(--text-on-wall-dim); margin-bottom:10px; }
+  .city-pop b { color:var(--text-on-wall); font-weight:600; }
+
+  .city-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .metric { background:rgba(0,0,0,0.2); border-radius:8px; padding:7px 9px; }
+  .metric-label { font-size:10px; font-weight:700; color:var(--text-on-wall-dim); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px; }
+  .metric-value { font-size:13px; font-weight:600; color:var(--text-on-wall); }
+  .metric-value small { font-size:10px; color:var(--text-on-wall-dim); font-weight:500; }
+
+  .city-risk { font-size:11px; color:var(--warn); margin-bottom:4px; }
+  .city-trend { font-size:11px; color:var(--text-on-wall-dim); margin-bottom:10px; }
+  .city-trend b { color:var(--saldo-color); font-weight:700; }
+  .city-trend .down { color:var(--crit); }
+
+  .city-actions { display:flex; gap:8px; }
+  .city-actions button { flex:1; padding:9px; border-radius:10px; border:none; font-family:'Inter',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+  .city-actions button:active{transform:scale(0.96)}
+  .btn-detail { background:rgba(255,255,255,0.08); border:1px solid var(--card-border) !important; color:var(--text-on-wall); }
+  .btn-move { background:linear-gradient(135deg,var(--accent-gold),#c99a6b); color:#2d1b0e; box-shadow:0 3px 10px rgba(232,195,154,0.4); }
+  .btn-move:hover { filter:brightness(1.08); }
+  .btn-move:disabled { background:rgba(107,114,128,0.2); color:#9ca3af; box-shadow:none; cursor:not-allowed; }
+
+  /* ===== LOAD MORE ===== */
+  .load-more { width:100%; padding:12px; background:rgba(232,195,154,0.08); border:1.5px dashed rgba(232,195,154,0.3); border-radius:12px; color:var(--accent-gold); font-family:'Inter',sans-serif; font-size:13px; font-weight:700; cursor:pointer; margin-top:10px; transition:all 0.2s; }
+  .load-more:active{transform:scale(0.98)}
+  .load-more:hover { background:rgba(232,195,154,0.15); }
+
+  /* ===== TOAST ===== */
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(80px); background:rgba(26,16,40,0.95); backdrop-filter:blur(10px); border:1px solid var(--accent-gold); border-radius:10px; padding:10px 16px; font-size:11px; font-weight:600; color:var(--text-on-wall); z-index:3000; opacity:0; transition:all 0.3s ease; pointer-events:none; max-width:90vw; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(5,3,10,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); z-index:2000; justify-content:center; align-items:center; padding:16px; }
+  .modal-overlay.show { display:flex; }
+  .modal-box { background:linear-gradient(135deg,#1a1028,#241638); border-radius:20px; padding:18px; width:100%; max-width:420px; max-height:88vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.7); border:1px solid rgba(232,195,154,0.3); color:var(--text-on-wall); animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  .modal-box::-webkit-scrollbar{width:4px} .modal-box::-webkit-scrollbar-thumb{background:rgba(232,195,154,0.4);border-radius:4px}
+  @keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+  .modal-header { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid rgba(232,195,154,0.2); }
+  .modal-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; color:var(--accent-gold); letter-spacing:0.5px; }
+  .modal-close { width:32px; height:32px; border-radius:8px; border:1.5px solid var(--card-border); background:rgba(255,255,255,0.05); color:var(--text-on-wall); font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .modal-close:active{transform:scale(0.9)}
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.15s !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- HEADER -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="box-1">
+        <div class="box1-foto">
+          <div class="foto-container">
+            <img id="headerFotoImg" src="" alt="Foto Karakter">
+            <span class="foto-alt">Foto</span>
+          </div>
+          <span class="tier-chip" id="tierChip">T2</span>
+        </div>
+        <div class="box1-info-grid">
+          <div class="info-cell-header">Nama Lengkap</div>
+          <div class="info-cell-header">Usia</div>
+          <div class="info-cell-header">Waktu Saat Ini</div>
+          <div class="info-cell-value nama-val" id="namaValue">Mahmud Alaba Kiriz</div>
+          <div class="info-cell-value" id="usiaValue">28</div>
+          <div class="info-cell-value small-val" id="tglValue">26/02/2029</div>
+        </div>
+        <div class="box1-dikenal">
+          <span class="dikenal-label">Pekerjaan / Title Reputasi</span>
+          <span class="dikenal-value" id="pekerjaanValue">Konsultan Bisnis</span>
+        </div>
+      </div>
+      <div class="box-2">
+        <div class="box2-cell box2-flag">
+          <div class="flag-box" id="flagBox">
+            <img id="headerFlagImg" src="" alt="Bendera Negara">
+            <span class="flag-alt">🏳️</span>
+          </div>
+        </div>
+        <div class="box2-cell box2-kota">
+          <div class="kota-icon">📍</div>
+          <div class="kota-info"><span class="kota-label">Kota</span><span class="kota-value" id="kotaValue">Jakarta</span></div>
+        </div>
+        <div class="box2-cell box2-saldo">
+          <span class="saldo-label">Saldo Uang (Pix)</span>
+          <span class="saldo-value" id="saldoValue">50.442.954 pix</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <a href="main.html" class="back-btn" title="Kembali">◀</a>
+    <div class="menu-title">C I T Y</div>
+    <div class="nav-spacer"></div>
+  </div>
+
+  <!-- MAIN SCROLL -->
+  <div class="main-scroll">
+
+    <!-- JELAJAH KOTA -->
+    <div class="sec-title">Jelajahi Kota</div>
+
+    <div class="search-box">
+      <span class="s-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Cari kota, negara, bahasa, tempat...">
+      <button class="s-btn" id="btnSettings" title="Pengaturan">⚙️</button>
+    </div>
+
+    <div class="filter-status" id="filterStatus">Filter aktif: <b>tidak ada</b></div>
+
+    <div class="chip-row" id="filterChips">
+      <button class="chip" data-f="benua">🌍 Benua</button>
+      <button class="chip" data-f="biaya">💰 Biaya</button>
+      <button class="chip" data-f="aman">🛡️ Aman</button>
+      <button class="chip" data-f="peluang">🎯 Peluang</button>
+      <button class="chip" data-f="iklim">🌤️ Iklim</button>
+      <button class="chip" data-f="bahasa">🗣️ Bahasa</button>
+      <button class="chip" data-f="industri">🏭 Industri</button>
+    </div>
+
+    <div class="sec-title" style="font-size:11px">Urutkan</div>
+    <div class="chip-row" id="sortChips">
+      <button class="chip" data-s="termurah">Termurah</button>
+      <button class="chip" data-s="gaji">Gaji Tertinggi</button>
+      <button class="chip" data-s="aman">Teraman</button>
+      <button class="chip sort-active" data-s="peluang">► Peluang Terbesar ◄</button>
+      <button class="chip" data-s="dekat">Terdekat</button>
+      <button class="chip" data-s="tren">Tren Terbaik</button>
+    </div>
+
+    <!-- KOTA TERSIMPAN -->
+    <div class="sec-title">Kota Tersimpan</div>
+    <div class="saved-box">
+      <div class="saved-row"><span class="s-icon">★</span><span class="s-label">Favorit</span><span class="s-val" id="savedFav">Singapura, Berlin</span></div>
+      <div class="saved-row"><span class="s-icon">🎯</span><span class="s-label">Tujuan</span><span class="s-val" id="savedTarget">New York</span></div>
+      <div class="saved-row"><span class="s-icon">🏢</span><span class="s-label">Cabang Usaha</span><span class="s-val" id="savedBranch">belum ada</span></div>
+      <div class="saved-link" id="btnManageSaved">Kelola Kota Tersimpan →</div>
+    </div>
+
+    <!-- BANDINGKAN -->
+    <div class="sec-title">Bandingkan</div>
+    <div class="compare-box">
+      <div class="compare-row"><span class="c-icon">⚖️</span><span class="c-label">Dipilih</span><span class="c-val" id="compareList">Singapura, Berlin</span></div>
+      <div class="compare-actions">
+        <button class="btn-compare" id="btnCompare">Bandingkan Sekarang →</button>
+        <button class="btn-cancel" id="btnCancelCompare">Batal</button>
+      </div>
+    </div>
+
+    <div class="counter">Menampilkan <b id="showCount">50</b> dari <b>10.482</b> kota</div>
+
+    <!-- CITY LIST -->
+    <div id="cityList"></div>
+
+    <button class="load-more" id="btnLoadMore">▼ Muat 50 Kota Berikutnya</button>
+
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal-box" id="detailBox">
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle">Detail Kota</div>
+      <button class="modal-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== STATE ===== */
+function merge(){
+  let c={}, m={};
+  try{ c=JSON.parse(localStorage.getItem('pixlife_character')||'{}'); }catch(e){}
+  try{ m=JSON.parse(localStorage.getItem('pixlife_main')||'{}'); }catch(e){}
+  return Object.assign({
+    nama:'Mahmud Alaba Kiriz', gender:'Pria', usia:28,
+    negara:'Indonesia', kota:'Jakarta', tier:2,
+    pekerjaan:'Konsultan Bisnis', saldo:50442954,
+    tgl:{d:26,m:2,y:2029},
+    foto:'', bendera:'', avatarSeed:'man1',
+    favorit:['Singapura','Berlin'], tujuan:['New York'], cabang:[],
+    wallpaper:'https://picsum.photos/seed/autumnwood/900/1600',
+  }, c, m);
+}
+let S = merge();
+
+/* ===== CITY DATA ===== */
+const CITIES = [
+  {
+    id:'jakarta', nama:'Jakarta', flag:'🇮🇩', negara:'Indonesia', region:'DKI Jakarta', benua:'Asia Tenggara',
+    populasi:10562000, biaya:710, pengali:1.60, gaji:160, lowongan:124,
+    bahasa:'ID fasih, EN lancar', visa:'Tinggal (WNI)', biayaPindah:0, peluang:87,
+    risiko:'macet, banjir, polusi udara', tren:{ekonomi:5.4,sewa:8,aman:'—'},
+    current:true, fav:false, target:false,
+  },
+  {
+    id:'berlin', nama:'Berlin', flag:'🇩🇪', negara:'Jerman', region:'Berlin', benua:'Eropa',
+    populasi:3748000, biaya:1625, pengali:3.66, gaji:366, lowongan:76,
+    bahasa:'EN lancar, DE dasar (perlu DE B1)', visa:'Kunjungan: belum punya\nKerja: belum punya (Blue Card EU)', biayaPindah:900, peluang:71,
+    risiko:'bahasa, birokrasi lambat', tren:{ekonomi:1.2,sewa:10,aman:'▲'},
+    current:false, fav:true, target:false, compare:true,
+  },
+  {
+    id:'singapura', nama:'Singapura', flag:'🇸🇬', negara:'Singapura', region:'—', benua:'Asia Tenggara',
+    populasi:5917600, biaya:2140, pengali:4.82, gaji:482, lowongan:89,
+    bahasa:'EN lancar (cocok)', visa:'Kunjungan: 30 hari\nKerja: belum punya (EP)', biayaPindah:625, peluang:62,
+    risiko:'biaya tinggi, aturan ketat', tren:{ekonomi:3.1,sewa:4,aman:'▲'},
+    current:false, fav:true, target:false, compare:true,
+  },
+  {
+    id:'newyork', nama:'New York', flag:'🇺🇸', negara:'Amerika Serikat', region:'New York', benua:'Amerika Utara',
+    populasi:8336000, biaya:4100, pengali:9.24, gaji:924, lowongan:212,
+    bahasa:'EN lancar (cocok)', visa:'Kunjungan: belum punya\nKerja: belum punya', biayaPindah:2250, peluang:55,
+    risiko:'visa sulit, biaya sangat tinggi', tren:{ekonomi:2.4,sewa:6,aman:'—'},
+    current:false, fav:false, target:true,
+  },
+  {
+    id:'tokyo', nama:'Tokyo', flag:'🇯🇵', negara:'Jepang', region:'Kanto', benua:'Asia Timur',
+    populasi:13960000, biaya:2920, pengali:6.58, gaji:658, lowongan:34,
+    bahasa:'JP dasar (kurang) (perlu JP N2)', visa:'Kunjungan: 15 hari\nKerja: belum punya', biayaPindah:1400, peluang:28,
+    risiko:'bahasa, budaya kerja, gempa', tren:{ekonomi:1.8,sewa:0,aman:'▲'},
+    current:false, fav:false, target:false,
+  },
+];
+
+let currentSort = 'peluang';
+let currentFilters = new Set();
+let showCount = 50;
+
+/* ===== HELPERS ===== */
+function fmtNum(n){return n.toLocaleString('id-ID');}
+function setImg(el,src){ if(!el)return; if(src){el.src=src;el.style.display='block';} else {el.style.display='none';} }
+
+function renderHeader(){
+  document.getElementById('namaValue').textContent=S.nama;
+  document.getElementById('usiaValue').textContent=S.usia;
+  document.getElementById('tglValue').textContent=`${String(S.tgl.d).padStart(2,'0')}/${String(S.tgl.m).padStart(2,'0')}/${S.tgl.y}`;
+  document.getElementById('tierChip').textContent='T'+S.tier;
+  document.getElementById('pekerjaanValue').textContent=S.pekerjaan;
+  document.getElementById('kotaValue').textContent=S.kota;
+  document.getElementById('saldoValue').textContent=fmtNum(S.saldo)+' pix';
+  setImg(document.getElementById('headerFotoImg'), S.foto || `https://picsum.photos/seed/${S.avatarSeed}/120/120`);
+  setImg(document.getElementById('headerFlagImg'), S.bendera || '');
+}
+
+function getFilteredCities(){
+  let list = [...CITIES];
+  // Search
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if(q) list = list.filter(c=>c.nama.toLowerCase().includes(q)||c.negara.toLowerCase().includes(q)||c.bahasa.toLowerCase().includes(q));
+  // Sort
+  if(currentSort==='termurah') list.sort((a,b)=>a.biaya-b.biaya);
+  else if(currentSort==='gaji') list.sort((a,b)=>b.gaji-a.gaji);
+  else if(currentSort==='aman') list.sort((a,b)=>(b.tren.aman==='▲'?1:0)-(a.tren.aman==='▲'?1:0));
+  else if(currentSort==='peluang') list.sort((a,b)=>b.peluang-a.peluang);
+  else if(currentSort==='dekat') list.sort((a,b)=>a.biayaPindah-b.biayaPindah);
+  else if(currentSort==='tren') list.sort((a,b)=>b.tren.ekonomi-a.tren.ekonomi);
+  return list;
+}
+
+function renderCityList(){
+  const list = getFilteredCities().slice(0, showCount);
+  document.getElementById('showCount').textContent = list.length;
+  document.getElementById('cityList').innerHTML = list.map(c=>{
+    const badges = [];
+    if(c.current) badges.push(`<span class="city-current-label">📍 Kota Saat Ini</span>`);
+    if(c.fav) badges.push(`<span class="city-badge-icon fav" data-act="fav" data-id="${c.id}">★</span>`);
+    if(c.target) badges.push(`<span class="city-badge-icon target" data-act="target" data-id="${c.id}">🎯</span>`);
+    if(c.compare) badges.push(`<span class="city-badge-icon compare" data-act="compare" data-id="${c.id}">⚖️</span>`);
+
+    const visaLines = c.visa.split('\n').map(v=>`<div>${v}</div>`).join('');
+
+    return `<div class="city-card ${c.current?'current':''}">
+      <div class="city-card-header">
+        <div>
+          <div class="city-name">${c.flag} ${c.nama.toUpperCase()}</div>
+          ${badges.join('')}
+        </div>
+        <div class="city-badges">${c.fav?'<span class="city-badge-icon fav" data-act="fav" data-id="'+c.id+'">★</span>':''}${c.compare?'<span class="city-badge-icon compare" data-act="compare" data-id="'+c.id+'">⚖️</span>':''}</div>
+      </div>
+      <div class="city-region">${c.negara} · ${c.region} · ${c.benua}</div>
+      <div class="city-pop">👥 Populasi: <b>${fmtNum(c.populasi)}</b></div>
+      <div class="city-metrics">
+        <div class="metric"><div class="metric-label">Biaya Hidup</div><div class="metric-value">${fmtNum(c.biaya)} <small>Pix/bln</small></div></div>
+        <div class="metric"><div class="metric-label">Pengali Kota</div><div class="metric-value">${c.pengali.toFixed(2)}x</div></div>
+        <div class="metric"><div class="metric-label">Indeks Gaji</div><div class="metric-value">${c.gaji}</div></div>
+        <div class="metric"><div class="metric-label">Lowongan Cocok</div><div class="metric-value">${c.lowongan}</div></div>
+        <div class="metric"><div class="metric-label">Bahasa</div><div class="metric-value" style="font-size:11px">${c.bahasa}</div></div>
+        <div class="metric"><div class="metric-label">Visa</div><div class="metric-value" style="font-size:10px">${visaLines}</div></div>
+        <div class="metric"><div class="metric-label">Biaya Pindah</div><div class="metric-value">${fmtNum(c.biayaPindah)} Pix</div></div>
+        <div class="metric"><div class="metric-label">Peluang</div><div class="metric-value" style="color:${c.peluang>=70?'var(--ok)':c.peluang>=50?'var(--warn)':'var(--crit)'}">[ ${c.peluang}/100 ]</div></div>
+      </div>
+      <div class="city-risk">⚠️ Risiko: ${c.risiko}</div>
+      <div class="city-trend">📈 Tren: ekonomi <b>▲${c.tren.ekonomi}%</b> · sewa ${c.tren.sewa>0?'<b>▲'+c.tren.sewa+'%</b>':'<b>—</b>'} · aman <b>${c.tren.aman}</b></div>
+      <div class="city-actions">
+        <button class="btn-detail" onclick="openDetail('${c.id}')">📄 Detail</button>
+        ${c.current?'<button class="btn-move" disabled>Kota Saat Ini</button>':`<button class="btn-move" onclick="moveCity('${c.id}')">🚀 Pindah Kota</button>`}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Bind badge clicks
+  document.querySelectorAll('.city-badge-icon').forEach(b=>{
+    b.addEventListener('click', e=>{
+      e.stopPropagation();
+      const act = b.dataset.act, id = b.dataset.id;
+      const city = CITIES.find(c=>c.id===id);
+      if(act==='fav'){ city.fav=!city.fav; toast(city.fav?'★ '+city.nama+' ditambahkan ke favorit':'Dihapus dari favorit'); }
+      else if(act==='target'){ city.target=!city.target; toast(city.target?'🎯 '+city.nama+' jadi tujuan':'Dihapus dari tujuan'); }
+      else if(act==='compare'){ city.compare=!city.compare; toast(city.compare?'⚖️ '+city.nama+' ditambahkan ke bandingkan':'Dihapus dari bandingkan'); }
+      updateSaved();
+      renderCityList();
+    });
+  });
+}
+
+function updateSaved(){
+  const favs = CITIES.filter(c=>c.fav).map(c=>c.nama);
+  const targets = CITIES.filter(c=>c.target).map(c=>c.nama);
+  const compares = CITIES.filter(c=>c.compare).map(c=>c.nama);
+  document.getElementById('savedFav').textContent = favs.length?favs.join(', '):'belum ada';
+  document.getElementById('savedTarget').textContent = targets.length?targets.join(', '):'belum ada';
+  document.getElementById('compareList').textContent = compares.length?compares.join(', '):'belum ada';
+  document.getElementById('filterStatus').innerHTML = currentFilters.size?`Filter aktif: <b>${[...currentFilters].join(', ')}</b>`:'Filter aktif: <b>tidak ada</b>';
+}
+
+function openDetail(id){
+  const c = CITIES.find(x=>x.id===id); if(!c)return;
+  document.getElementById('detailTitle').textContent = c.flag+' '+c.nama;
+  document.getElementById('detailBody').innerHTML = `
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Negara & Wilayah</div>
+      <div style="font-size:14px;font-weight:600">${c.negara} · ${c.region} · ${c.benua}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Populasi</div>
+      <div style="font-size:14px;font-weight:600">${fmtNum(c.populasi)} jiwa</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Bahasa</div>
+      <div style="font-size:13px">${c.bahasa}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Visa</div>
+      <div style="font-size:12px;white-space:pre-line">${c.visa}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Risiko</div>
+      <div style="font-size:12px;color:var(--warn)">⚠️ ${c.risiko}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;color:var(--text-on-wall-dim);margin-bottom:4px">Tren Ekonomi</div>
+      <div style="font-size:12px">📈 Ekonomi ▲${c.tren.ekonomi}% · Sewa ${c.tren.sewa>0?'▲'+c.tren.sewa+'%':'—'} · Aman ${c.tren.aman}</div>
+    </div>
+    ${c.current?'<div style="padding:10px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.4);border-radius:10px;text-align:center;color:var(--saldo-color);font-weight:700">📍 Ini kota kamu saat ini</div>':`<button class="btn-move" style="width:100%;margin-top:10px" onclick="moveCity('${c.id}');closeDetail()">🚀 Pindah ke ${c.nama}</button>`}
+  `;
+  document.getElementById('modalDetail').classList.add('show');
+}
+function closeDetail(){ document.getElementById('modalDetail').classList.remove('show'); }
+document.getElementById('modalDetail').addEventListener('click',e=>{if(e.target.id==='modalDetail')closeDetail()});
+
+function moveCity(id){
+  const c = CITIES.find(x=>x.id===id); if(!c)return;
+  if(c.biayaPindah > S.saldo){ toast('⚠️ Saldo tidak cukup untuk pindah ke '+c.nama); return; }
+  if(confirm(`Pindah ke ${c.nama}? Biaya: ${fmtNum(c.biayaPindah)} Pix`)){
+    S.saldo -= c.biayaPindah;
+    S.kota = c.nama;
+    S.negara = c.negara;
+    try{ localStorage.setItem('pixlife_main', JSON.stringify({saldo:S.saldo,kota:S.kota,negara:S.negara})); }catch(e){}
+    toast('🚀 Pindah ke '+c.nama+'!');
+    renderHeader();
+    renderCityList();
+  }
+}
+
+/* ===== FILTERS & SORT ===== */
+document.querySelectorAll('#filterChips .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    c.classList.toggle('active');
+    if(c.classList.contains('active')) currentFilters.add(c.dataset.f);
+    else currentFilters.delete(c.dataset.f);
+    updateSaved();
+  });
+});
+document.querySelectorAll('#sortChips .chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('#sortChips .chip').forEach(x=>x.classList.remove('sort-active'));
+    c.classList.add('sort-active');
+    currentSort = c.dataset.s;
+    renderCityList();
+  });
+});
+document.getElementById('searchInput').addEventListener('input', renderCityList);
+
+document.getElementById('btnCompare').onclick=()=>{
+  const compares = CITIES.filter(c=>c.compare);
+  if(compares.length<2){ toast('Pilih minimal 2 kota untuk dibandingkan'); return; }
+  toast('⚖️ Membandingkan: '+compares.map(c=>c.nama).join(', '));
+};
+document.getElementById('btnCancelCompare').onclick=()=>{
+  CITIES.forEach(c=>c.compare=false);
+  updateSaved(); renderCityList();
+  toast('Batal bandingkan');
+};
+document.getElementById('btnManageSaved').onclick=()=>toast('Fitur kelola kota tersimpan segera hadir');
+document.getElementById('btnLoadMore').onclick=()=>{
+  showCount += 50;
+  renderCityList();
+  toast('Memuat kota tambahan...');
+};
+document.getElementById('btnSettings').onclick=()=>toast('Pengaturan pencarian segera hadir');
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ===== INIT ===== */
+renderHeader();
+updateSaved();
+renderCityList();
+</script>
+</body>
+</html>
